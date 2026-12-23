@@ -44,14 +44,15 @@ def settle():
             g.append(f'<g class="arrive" style="--x:0px;--y:{90+n*60}px">'+tower(x,y,R,[(kind,H/k,0)])+on_wall(View(x,y,.52),0,R,R,0,H/k/2,74,code,AUB)+'</g>')
     return '\n'.join(g)
 
-# 5 ---- one full-height color column per coder: a blue block for the strength, an orange one for the next step
+# 5 ---- one simple card per coder on a single background: light half = strength, orange half = next step
 FEED=[('C1','Very precise on clear codes','Match the team on code 3'),('C2','Reads content like the rest of us','Check screening before coding'),('C3','Nearly spotless on screening','Tell codes 209 and 210 apart')]
-COL=(BLU,OFF,'#f7b5ff'); PX=lambda i:i*640+(90 if i==0 else 60)
+CW,CT,SEAM,CB=562,262,712,984; PX=lambda i:88+i*591
 def people():
-    k=View(0,0,.52).h; g=[]
-    for i,c in enumerate(COL):
-        g.append(poly([(i*640,292),(i*640+640,292),(i*640+640,1080),(i*640,1080)],c))
-        g.append(f'<g class="arrive" style="--x:0px;--y:{60+i*50}px">'+tower(PX(i)+430,556,70,[('org',92/k,1),('blu',92/k,0)],slide=22)+'</g>')
+    k=View(0,0,.52).h; g=[]; r=32
+    for i in range(3):
+        x,e=PX(i),PX(i)+CW
+        g.append(f'<path d="M{x} {SEAM}V{CT+r}A{r} {r} 0 0 1 {x+r} {CT}H{e-r}A{r} {r} 0 0 1 {e} {CT+r}V{SEAM}Z" fill="{OFF}"/><path d="M{x} {SEAM}H{e}V{CB-r}A{r} {r} 0 0 1 {e-r} {CB}H{x+r}A{r} {r} 0 0 1 {x} {CB-r}Z" fill="{ORG}"/>')
+        g.append(tower(e-44-58,SEAM+6,58,[('blu',330/k,0)]))
     return '\n'.join(g)
 
 def deck():
@@ -65,9 +66,9 @@ def deck():
     side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} of items</b>{line}')
     yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so we keep the shared answer: 87% of items. On the right, all three blocks show different codes, so we review it together: 13% of items.',\
       side(92,'Two agree,<br>it’s in.','87%','We keep the shared answer.')+side(1052,'If not,<br>we talk.','13%','We review them together each week.')
-    t=''.join(T('who',PX(i)-6,344,340,n)+T('point',PX(i),640,440,f'<small>Strength</small>{up}')+T('point',PX(i),846,440,f'<small>Next step</small>{nxt}') for i,(n,up,nxt) in enumerate(FEED))
-    yield 'people',AUB,OFF,people(),'Three colored columns, one per coder. Each has one strength and one next step.',\
-      '<h2 style="left:86px;top:86px;font-size:116px;line-height:1.02">What each of us takes away</h2>'+t
+    t=''.join(T('who',PX(i)+38,296,300,n)+T('point',PX(i)+44,532,330,f'<small>Strength</small>{up}')+T('point',PX(i)+44,762,440,f'<small>Next step</small>{nxt}') for i,(n,up,nxt) in enumerate(FEED))
+    yield 'people',AUB,OFF,people(),'Three cards, one per coder. The light half shows a strength and the orange half shows the next step.',\
+      '<h2 style="left:86px;top:74px;font-size:116px;line-height:1.02">What each of us takes away</h2>'+t
 V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
@@ -75,7 +76,7 @@ V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:400; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
   .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
   .outcome { font-size:30px; line-height:1.35; } .outcome b { display:block; font:380 96px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; }
-  .who { font:360 180px/1 "Source Serif 4",serif; letter-spacing:-.05em; color:#340716; }
-  .point { font:400 46px/1.12 "Source Serif 4",serif; letter-spacing:-.02em; text-wrap:balance; color:#340716; } .point small { display:block; font:400 26px/1.3 "Instrument Sans",sans-serif; letter-spacing:0; color:#6b3a4b; margin-bottom:10px; }
+  .who { font:360 150px/1 "Source Serif 4",serif; letter-spacing:-.05em; color:#340716; }
+  .point { font:400 44px/1.12 "Source Serif 4",serif; letter-spacing:-.02em; text-wrap:balance; color:#340716; } .point small { display:block; font:400 26px/1.3 "Instrument Sans",sans-serif; letter-spacing:0; color:#340716; margin-bottom:10px; }
 '''
 if __name__=='__main__': build(deck,css=V2,title_text='How our answers stack up')

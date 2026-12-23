@@ -118,7 +118,7 @@ def plan():
 
 def page_slides():
     yield 'title',INK,'#f2f1eb',title(),'Three stacked pages, one per coder. Yellow highlights link through wherever all three marked the same passage. Orange marks a passage only one coder marked.',\
-      '<h1 style="left:90px;top:80px">Where our<br>coding lines up<br><span class="q">and where it<br>doesn’t yet</span></h1>'+T('p',94,832,480,'One page per coder. Yellow runs through wherever all three marked the same thing: 72.8% of items.')
+      '<h1 style="left:90px;top:80px;font-size:100px;white-space:nowrap">Where our coding<br>lines up <span class="q">and where<br>it doesn’t yet</span></h1>'+T('p',94,832,480,'One page per coder. Yellow runs through wherever all three marked the same thing: 72.8% of items.')
     yield 'score',HI,INK,score(),'A page of 1,076 words, one per item: 783 matched exactly, 156 partly matched and 137 to talk through.',\
       '<h2 class="giant" style="left:74px;top:34px">0.828</h2>'+T('lead',1180,84,650,'Our agreement is strong, and close to where we want it')\
       +T('stat',1180,232,350,'<b>0.819</b>with the screening flag')+T('stat',1560,232,300,'<b>0.85</b>our 30-day target')+T('p',94,404,330,'Overall alpha, without the screening flag')\

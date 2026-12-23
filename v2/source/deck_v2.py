@@ -65,9 +65,9 @@ def deck():
     t=''.join(T('score',CX(i),text_y(a),330,f'<strong>Code {c}</strong><b>{a:.3f}</b>{why}') for i,(c,a,why) in enumerate(CODES))
     yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
       '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t
-    side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} items</b>{line}')
-    yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so the item is settled. On the right, all three blocks show different codes, so a panel decides.',\
-      side(92,'Two agree,<br>it’s in.',939,'The shared code goes straight in.')+side(1052,'If not,<br>we talk.',137,'A weekly panel picks one code together.')
+    side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} of items</b>{line}')
+    yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so we keep the shared answer: 87% of items. On the right, all three blocks show different codes, so we review it together: 13% of items.',\
+      side(92,'Two agree,<br>it’s in.','87%','We keep the shared answer.')+side(1052,'If not,<br>we talk.','13%','We review them together each week.')
     t=''
     for i,(_,n) in enumerate(COL):
         t+=f'<div class="who" style="left:{i*640+(88 if i==0 else 56)}px;top:330px">{n}</div>'

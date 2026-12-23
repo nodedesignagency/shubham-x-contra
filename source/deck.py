@@ -179,14 +179,14 @@ CSS='''
   }
   @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 '''
-def main():
+def build(slides,path,doc_title,css=CSS):
     font=base64.b64encode(open(os.path.join(HERE,'mona.woff2'),'rb').read()).decode(); body=''
-    for n,bg,fg,svg,alt,text in slides():
+    for n,bg,fg,svg,alt,text in slides:
         body+=f'\n<section class="frame" id="{n}"><div class="slide" style="background:{bg};color:{fg}">\n<svg class="art" viewBox="0 0 1920 1080" role="img" aria-label="{alt}">\n{svg}\n</svg>\n{text}\n</div></section>'
-    open(os.path.join(HERE,'..','index.html'),'w').write(f'''<!DOCTYPE html>
+    open(os.path.join(HERE,'..',path),'w').write(f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where our coding lines up</title>
-<style>{CSS}</style></head><body>{body}
+<title>{doc_title}</title>
+<style>{css}</style></head><body>{body}
 <script>
   const frames=[...document.querySelectorAll('.frame')];
   const fit=()=>document.documentElement.style.setProperty('--fit',Math.min(document.documentElement.clientWidth/1920,innerHeight/1080));
@@ -205,4 +205,4 @@ def main():
 <!-- Mona Sans, SIL Open Font License 1.1 -->
 <style>@font-face{{font-family:"Mona Sans";font-weight:200 900;font-stretch:75% 125%;src:url(data:font/woff2;base64,{font}) format("woff2");}}</style>
 </body></html>''')
-main()
+if __name__=='__main__': build(slides(),'index.html','Where our coding lines up')

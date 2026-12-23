@@ -47,14 +47,14 @@ CSS='''
   }
   @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 '''
-def build(path='inter-coder-agreement-deck-v2.html'):
+def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS):
     b64=lambda n:base64.b64encode(open(os.path.join(HERE,n),'rb').read()).decode(); body=''
     for n,bg,fg,svg,alt,text in slides():
         body+=f'\n<section class="frame" id="{n}"><div class="slide" style="background:{bg};color:{fg}">\n<svg class="art" viewBox="0 0 1920 1080" role="img" aria-label="{alt}">\n{svg}\n</svg>\n{text}\n</div></section>'
     open(os.path.join(HERE,'..',path),'w').write(f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Three people, one answer</title>
-<style>{CSS}</style></head><body>{body}
+<style>{css}</style></head><body>{body}
 <script>
   const frames=[...document.querySelectorAll('.frame')];
   const fit=()=>document.documentElement.style.setProperty('--fit',Math.min(document.documentElement.clientWidth/1920,innerHeight/1080));

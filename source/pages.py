@@ -154,20 +154,21 @@ def codes():
     for y in (738,802,914): g.append(f'<line x1="90" y1="{y}" x2="1830" y2="{y}" stroke="{INK}" stroke-width="1.5"/>')
     return '\n'.join(g)
 
-# 5 ---- a line graph to scale: days across, alpha up. Only days 0, 21 and 30 have a set score; 5 and 14 sit on the path between.
-FLOOR=852; GX=lambda d:250+d*45.2; GY=lambda a:FLOOR-(a-.82)*16500
+# 5 ---- a line graph: five evenly spaced checkpoints across, alpha to scale up the side.
+#        Only days 0, 21 and 30 have a set score; days 7 and 14 sit on the straight path between.
+FLOOR=852; DAYS=(0,7,14,21,30); GX=lambda d:230+DAYS.index(d)*335; GY=lambda a:FLOOR-(a-.82)*16500
 SCORE={0:.828,21:.84,30:.85}
-path_y=lambda d:GY(.828+(.84-.828)*d/21) if d<=21 else GY(.84+(.85-.84)*(d-21)/9)
+path_y=lambda d:GY(.828+(.84-.828)*DAYS.index(d)/3) if d<=21 else GY(.85)
 def plan():
     g=[]; soft='#8f6fe0'
-    for a in (.83,.84): g.append(f'<line x1="180" y1="{f(GY(a))}" x2="1830" y2="{f(GY(a))}" stroke="{soft}" stroke-width="2"/>')
-    g.append(f'<line x1="180" y1="{f(GY(.85))}" x2="1830" y2="{f(GY(.85))}" stroke="{INK}" stroke-width="2.5" stroke-dasharray="12 9"/>')
-    g.append(f'<line x1="180" y1="{FLOOR}" x2="1830" y2="{FLOOR}" stroke="{INK}" stroke-width="2"/>')
-    for d in range(31): g.append(f'<line x1="{f(GX(d))}" y1="{FLOOR}" x2="{f(GX(d))}" y2="{FLOOR-(18 if d in MILE or d==0 else 9)}" stroke="{INK}" stroke-width="2"/>')
-    for d in (0,*MILE): g.append(f'<line x1="{f(GX(d))}" y1="{f(path_y(d))}" x2="{f(GX(d))}" y2="{FLOOR-18}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 7"/>')
+    for a in (.83,.84): g.append(f'<line x1="158" y1="{f(GY(a))}" x2="1830" y2="{f(GY(a))}" stroke="{soft}" stroke-width="2"/>')
+    g.append(f'<line x1="158" y1="{f(GY(.85))}" x2="1830" y2="{f(GY(.85))}" stroke="{INK}" stroke-width="2.5" stroke-dasharray="12 9"/>')
+    g.append(f'<line x1="158" y1="{FLOOR}" x2="1830" y2="{FLOOR}" stroke="{INK}" stroke-width="2"/>')
+    for d in DAYS: g.append(f'<line x1="{f(GX(d))}" y1="{FLOOR}" x2="{f(GX(d))}" y2="{FLOOR-18}" stroke="{INK}" stroke-width="2"/>')
+    for d in DAYS: g.append(f'<line x1="{f(GX(d))}" y1="{f(path_y(d))}" x2="{f(GX(d))}" y2="{FLOOR-18}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 7"/>')
     pts=' '.join(f'{f(GX(d))},{f(path_y(d))}' for d in (0,21,30))
     for c,w in ((INK,27),(HI,23)): g.append(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
-    for d in (0,*MILE):
+    for d in DAYS:
         W,H=72,100; ox,oy=(W*U[0]+H*V[0])/2,(W*U[1]+H*V[1])/2; P=Iso(GX(d)-ox,path_y(d)-oy,1,1); g+=sheet(P,0,W,H,20,9,WHT,1.4)
         for r in range(4): g.append(quad(P,11,(W-11,W-19,W-11,W-27)[r],17+r*18,24+r*18,0,INK))
     return '\n'.join(g)
@@ -190,9 +191,9 @@ def page_slides():
     yield 'codes',BONE,INK,codes(),'Five pictures. Code 207: a magnifier picks out one marked word among many. Code 3: a page almost fully highlighted. Code 210: two overlapping pages. Code 209: one firm tab and one uncertain tab. Code 19: one clean page with one clear mark.',\
       '<h2 style="left:90px;top:80px;font-size:96px">Four codes are<br>where we split most</h2>'+T('p',1030,232,800,'Each picture shows why, and what good looks like.','text-align:right;white-space:nowrap')\
       +T('cell lab',90,654,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
-    m=''; det={0:('Today','Our starting point.',190),5:('Calibration session','Agree the screening rule. No new contradictions.',350),14:('Gold-standard set','Five examples per problem code, signed off by all three.',290),21:('Re-code 50 items','Check progress on a shared sample.',330),30:('Final review','Share the result with our sponsor.',240)}
+    m=''; det={0:('Today','Our starting point, before any changes.',280),7:('Calibration session','Agree the screening rule, no new contradictions.',310),14:('Gold-standard set','Five agreed examples per problem code.',280),21:('Re-code 50 items','Check progress on a shared sample.',280),30:('Final review','Share the result with our sponsor.',260)}
     for d,(name,t,w) in det.items(): m+=T('step',round(GX(d)),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')
-    m+=''.join(T('axis',90,round(GY(a))-17,90,f'{a:.2f}') for a in (.82,.83,.84,.85))+T('axis',180,round(GY(.85))-44,200,'Target')
+    m+=''.join(T('axis',90,round(GY(a))-17,90,f'{a:.2f}') for a in (.82,.83,.84,.85))+T('axis',158,round(GY(.85))-44,200,'Target')
     m+=''.join(T('mark',round(GX(d))-100,round(path_y(d))-128,200,f'{a:g}' if d else '0.828') for d,a in SCORE.items())
     yield 'plan',LIL[0],INK,plan(),'Line graph of planned overall alpha: 0.828 today, 0.84 on day 21 and 0.85 on day 30, reaching the target line.',\
       '<h2 style="left:88px;top:72px;font-size:120px">30 days to 0.85</h2>'+T('p',1030,149,800,'Planned overall alpha, without the screening flag','text-align:right')+m

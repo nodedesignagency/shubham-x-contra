@@ -1,7 +1,7 @@
 """Deck v2, "How our answers stack up". Run: python3 deck_v2.py  ->  ../inter-coder-agreement-deck-v2.html"""
 from v2 import *
 from titles import solid, rounded
-from towers import towers, KIND
+from towers import towers, KIND, TITLE, SLIP
 MID,DEEP='#5b7eea','#3f63d6'
 def tower(x,y,R,levels,tilt=.52,slide=0):
     """Corner-on tower. levels = (color name, height, slid forward?) from the bottom up."""
@@ -62,8 +62,7 @@ FEED=[(('Strength','Very precise on clear codes such as 19 and 101.'),('Calibrat
  (('Strength','Screening is almost spotless: one slip in 1,076 items.'),('Calibrate','Codes 209 and 210. Agree what separates them.'),('Edge cases','You add second codes more freely. Set a shared limit with C1.'))]
 
 def deck():
-    yield 'title',BLU,AUB,towers(),'Three towers of colored blocks stand side by side. Their blocks match level by level, except one orange block in each tower.',\
-      '<h1 style="left:84px;top:64px;font-size:178px">How our<br>answers<br>stack<br>up</h1>'+T('p',94,862,590,'One tower per coder, one block per code. Orange is where one of us saw it differently.')
+    yield 'title',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third.',TITLE
     yield 'result',AUB,OFF,wall(),'A wall of 100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
       '<h2 style="left:88px;top:84px;font-size:78px;line-height:1.04">On nearly 3 in 4 items,<br>we all agreed</h2><div class="big" style="left:80px;top:296px">72.8%</div>'\
       +T('p',94,572,620,'Each cube is 1% of our 1,076 items. Blue is where all three of us gave exactly the same codes.')\
@@ -83,7 +82,7 @@ def deck():
         t+=''.join(T('note',i*640+(94 if i==0 else 60),y,470,f'<b>{h}</b>{x}') for y,(h,x) in zip((640,772,904),FEED[i]))
     yield 'people',AUB,OFF,people(),'Three columns, one per coder, each with a strength, a calibration point and an edge case.',\
       '<h2 style="left:88px;top:86px;font-size:112px">What each of us takes away</h2>'+t.replace('class="who"','class="who" ')
-V2=CSS+'''  .p,.note,.stat,.out { text-wrap:balance; }
+V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:380 246px/1 "Source Serif 4",serif; letter-spacing:-.05em; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
   .score { font:400 64px/1.1 "Source Serif 4",serif; letter-spacing:-.03em; }

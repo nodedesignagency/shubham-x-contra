@@ -26,9 +26,9 @@ def towers(cx=(1050,1368,1686),base=1240,R=120,slip=90):
     tip=(1846,342); a=math.atan2(96,6); head=' '.join(f'M{f(tip[0])} {f(tip[1])}L{f(tip[0]-38*math.cos(a+t))} {f(tip[1]-38*math.sin(a+t))}' for t in (-.5,.56))
     g.append(f'<g fill="none" stroke="{AUB}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M1580 134C1650 160 1748 150 1752 98C1755 56 1694 52 1692 96C1690 142 1846 140 {tip[0]} {tip[1]}"/><path class="head" d="{head}"/></g>')
     return '\n'.join(g)
-TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('hand',1216,70,400,'Two of us said 207,<br>one said 3')+T('p',94,888,620,'We all coded the same item.<br>Each tower is one coder’s answer.')
+TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('hand',1290,93,300,'Two of us said 207,<br>one said 3')+T('p',94,888,620,'We all coded the same item.<br>Each tower is one coder’s answer.')
 SLIP='''  .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; }
-  .hand { font:italic 420 46px/1.16 "Source Serif 4",serif; letter-spacing:-.02em; }
+  .hand { font-size:30px; line-height:1.35; }
   @media (prefers-reduced-motion:no-preference) {
     .play .hand { animation:show .5s ease-out 2s both; } .play .draw { stroke-dasharray:1; animation:draw .8s ease-in-out 2.2s both; } .play .head { animation:show .15s linear 2.95s both; }
     @keyframes draw { from { stroke-dashoffset:1; } } @keyframes show { from { opacity:0; } }

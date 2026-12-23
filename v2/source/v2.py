@@ -71,7 +71,6 @@ def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS,title_
 </script>
 <!-- Source Serif 4 and Instrument Sans, SIL Open Font License 1.1 -->
 <style>@font-face{{font-family:"Source Serif 4";font-weight:200 900;src:url(data:font/woff2;base64,{b64('serif.woff2')}) format("woff2");}}
-@font-face{{font-family:"Source Serif 4";font-style:italic;font-weight:200 900;src:url(data:font/woff2;base64,{b64('serif-italic.woff2')}) format("woff2");}}
 @font-face{{font-family:"Instrument Sans";font-weight:400 700;src:url(data:font/woff2;base64,{b64('sans.woff2')}) format("woff2");}}</style>
 </body></html>''')
 if __name__=='__main__': build(path='options/title-fan.html')

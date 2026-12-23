@@ -53,7 +53,7 @@ def title():
 # 2 ---- one tall page with 1,076 words: 48 full lines of 22, and a last line of 20.
 #        It runs off the bottom of the slide, so the lines to talk about sit at the head, in full view.
 def score():
-    W,H,fold=760,1250,120; P=Iso(404,1008,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
+    W,H,fold=760,1250,120; P=Iso(424,1014,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
     m=36; row=(H-2*m-8)/49
     hl=[];ink=[]
     for r in range(49):
@@ -125,7 +125,7 @@ def page_slides():
     yield 'score',HI,INK,score(),'A page of 1,076 words, one per item: 783 matched exactly, 156 partly matched and 137 to talk through.',\
       '<h2 class="giant" style="left:74px;top:34px">0.828</h2>'+T('lead',1180,84,650,'Our agreement is strong, and close to where we want it')\
       +T('stat',1180,232,350,'<b>0.819</b>with the screening flag')+T('stat',1560,232,300,'<b>0.85</b>our 30-day target')+T('p',94,436,330,'Overall alpha, without the screening flag')\
-      +'<ul class="key" style="left:94px;top:592px">'+''.join(f'<li><i style="background:{c};outline:2px solid {INK}"></i>{t}</li>' for c,t in ((HI,'<b>783</b> matched exactly'),(LIL[0],'<b>156</b> partly matched'),(ORG[0],'<b>137</b> to talk through')))+'</ul>'
+      +'<ul class="key" style="left:94px;top:858px">'+''.join(f'<li><i style="background:{c};outline:2px solid {INK}"></i>{t}</li>' for c,t in ((HI,'<b>783</b> matched exactly'),(LIL[0],'<b>156</b> partly matched'),(ORG[0],'<b>137</b> to talk through')))+'</ul>'
     yield 'screening',INK,'#f2f1eb',screening(),'Piles of pages showing contradictory screening rows: one for C1, 37 for C2 and one for C3.',\
       '<h2 style="left:90px;top:80px;font-size:96px">One screening gap<br><span class="q">easy to close</span></h2>'\
       +''.join(T('pile',round(pile_x(k)),944,round(PILE_W),t) for k,t in enumerate(('C1: 1','C2: 37','C3: 1')))\

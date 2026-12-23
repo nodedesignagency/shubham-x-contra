@@ -47,13 +47,13 @@ CSS='''
   }
   @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 '''
-def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS):
+def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS,title_text='Three people, one answer'):
     b64=lambda n:base64.b64encode(open(os.path.join(HERE,n),'rb').read()).decode(); body=''
     for n,bg,fg,svg,alt,text in slides():
         body+=f'\n<section class="frame" id="{n}"><div class="slide" style="background:{bg};color:{fg}">\n<svg class="art" viewBox="0 0 1920 1080" role="img" aria-label="{alt}">\n{svg}\n</svg>\n{text}\n</div></section>'
     open(os.path.join(HERE,'..',path),'w').write(f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three people, one answer</title>
+<title>{title_text}</title>
 <style>{css}</style></head><body>{body}
 <script>
   const frames=[...document.querySelectorAll('.frame')];
@@ -73,4 +73,4 @@ def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS):
 <style>@font-face{{font-family:"Source Serif 4";font-weight:200 900;src:url(data:font/woff2;base64,{b64('serif.woff2')}) format("woff2");}}
 @font-face{{font-family:"Instrument Sans";font-weight:400 700;src:url(data:font/woff2;base64,{b64('sans.woff2')}) format("woff2");}}</style>
 </body></html>''')
-if __name__=='__main__': build()
+if __name__=='__main__': build(path='options/title-fan.html')

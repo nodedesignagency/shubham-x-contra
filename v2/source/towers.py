@@ -18,4 +18,4 @@ def towers(cx=(972,1326,1680),base=1262,R=148):
 def options():
     yield 'towers',BLU,AUB,towers(),'Three towers of colored blocks stand side by side. Their blocks match level by level, except one orange block in each tower.',\
       '<h1 style="left:84px;top:64px;font-size:178px">How our<br>answers<br>stack<br>up</h1>'+T('p',94,862,590,'One tower per coder, one block per code. Orange is where one of us saw it differently.')
-if __name__=='__main__': build(options,'title-towers.html')
+if __name__=='__main__': build(options,'options/title-towers.html')

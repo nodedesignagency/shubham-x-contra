@@ -20,7 +20,7 @@ def solid(ps,d,face,side,hole=None):
         q=[(ax,ay),(bx,by),(bx+dx,by+dy),(ax+dx,ay+dy)]; ar=sum(q[i-1][0]*q[i][1]-q[i][0]*q[i-1][1] for i in range(4))
         if abs(ar)>.01: parts.append(path(q if ar>0 else q[::-1]))
     face_d=path(ps)+(path(hole) if hole else '')
-    return f'<path d="{"".join(parts)}" fill="{side}" stroke="{side}" stroke-width=".9"/><path d="{face_d}" fill="{face}" fill-rule="evenodd"/>'
+    return f'<path d="{"".join(parts)}" fill="{side}" stroke="{side}" stroke-width=".9"/><path d="{face_d}" fill="{face}" stroke="{face}" stroke-width="1.2" fill-rule="evenodd"/>'
 def label(x,y,size,t,fill,rot=0,small=None):
     s=f'<g transform="translate({f(x)} {f(y)}) rotate({rot})" text-anchor="middle" fill="{fill}">'
     if small: s+=f'<text y="{f(-size*.80)}" class="sa" font-size="34" font-weight="500">{small}</text>'
@@ -57,4 +57,4 @@ def options():
 OPT=CSS+'''  .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; } .sa { font-family:"Instrument Sans",sans-serif; }
   @media (prefers-reduced-motion:no-preference) { .play .drop { animation:drop .9s cubic-bezier(.16,1,.3,1) both; } .play .drop:nth-of-type(2) { animation-delay:.14s; } .play .drop:nth-of-type(3) { animation-delay:.28s; } @keyframes drop { from { transform:translateY(-70px); opacity:0; } } }
 '''
-if __name__=='__main__': build(options,'title-options.html',OPT)
+if __name__=='__main__': build(options,'options/title-options.html',OPT)

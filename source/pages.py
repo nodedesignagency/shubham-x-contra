@@ -129,7 +129,7 @@ def page_slides():
     yield 'screening',INK,'#f2f1eb',screening(),'Piles of pages showing contradictory screening rows: one for C1, 37 for C2 and one for C3.',\
       '<h2 style="left:90px;top:80px;font-size:96px">One screening gap<br><span class="q">easy to close</span></h2>'\
       +''.join(T('pile',round(pile_x(k)),944,round(PILE_W),t) for k,t in enumerate(('C1: 1','C2: 37','C3: 1')))\
-      +T('p',94,650,400,'39 of 3,228 rows were marked out at screening but still had codes filled in. Our guide doesn’t cover that case yet.')\
+      +T('p',94,326,640,'39 of 3,228 rows were marked out at screening but still had codes filled in. Our guide doesn’t cover that case yet.')\
       +f'<ul class="key" style="left:94px;top:904px"><li><i style="background:{ORG[0]}"></i>Marked out at screening</li><li><i style="background:{HI}"></i>Codes filled in anyway</li></ul>'
     rows=''
     for i,(c,a,n,why,fix) in enumerate(CODES):

@@ -105,43 +105,52 @@ def lines(P,z,W,H,seed,rows=8,pitch=24,v0=20,skip={},lo=14,short=0):
                 for m,n in words(rnd,p,q,12,34,7): g.append(quad(P,m,n,v,v+7,z,INK))
     return g
 def codes():
-    y0=528; W,H,th=172,216,8; g=[]; row=lambda r:20+r*24
-    # 207, rare: one small word on a full page, under a magnifier
-    P=Iso(CX(0),y0,1,1); g+=sheet(P,0,W,H,36,th,PAPER)
-    r,x0,x1=4,86,108; g.append(quad(P,x0-4,x1+4,row(r)-5,row(r)+12,0,ORG[0],1.2)); g+=lines(P,0,W,H,8,skip={r:(x0,x1)},short=50)
-    cx,cy=P((x0+x1)/2,row(r)+4); cy-=54; R=66; k=math.sqrt(.5)
-    hx,hy=cx+R*k,cy-R*k
-    g.append(f'<line x1="{f(hx)}" y1="{f(hy)}" x2="{f(hx+66)}" y2="{f(hy-66)}" stroke="{INK}" stroke-width="25" stroke-linecap="round"/><line x1="{f(hx+4)}" y1="{f(hy-4)}" x2="{f(hx+66)}" y2="{f(hy-66)}" stroke="{LIL[0]}" stroke-width="20" stroke-linecap="round"/>')
+    # every page is the same size and thickness, standing on the same line
+    y0,W,H,FO,th=530,142,178,30,8; g=[]; PIT=23; row=lambda r:16+r*PIT
+    page=lambda P,z=0,cols=PAPER,fold=FO:sheet(P,z,W,H,fold,th,cols)
+    text=lambda P,seed,skip={},short=40:lines(P,0,W,H,seed,7,PIT,16,skip,12,short)
+    at=lambda i,dx=0:Iso(CX(i)+dx,y0,1,1)
+    # 207, rare: the magnifier shows one marked word among plenty of others
+    P=at(0); g+=page(P); g+=text(P,8)
+    cx,cy=CX(0)+116,y0-44; R=54; k=math.sqrt(.5); e=52
+    hx,hy=cx+R*k,cy+R*k
+    g.append(f'<line x1="{f(hx)}" y1="{f(hy)}" x2="{f(hx+e)}" y2="{f(hy+e)}" stroke="{INK}" stroke-width="24" stroke-linecap="round"/><line x1="{f(hx)}" y1="{f(hy)}" x2="{f(hx+e)}" y2="{f(hy+e)}" stroke="{LIL[0]}" stroke-width="19" stroke-linecap="round"/>')
     g.append(circ(cx,cy,R,'#ffffff',INK,17)); g.append(circ(cx,cy,R,'none',LIL[0],12))
-    L=Iso(cx,cy,1,1); g.append(quad(L,-38,38,-17,17,0,ORG[0],1.5)); g.append(quad(L,-29,29,-7,7,0,INK))
+    L=Iso(cx,cy,1,1); inside=lambda u,v:math.hypot(u*U[0]+v*V[0],u*U[1]+v*V[1])<R-13
+    def chord(v,h):   # how much of a line fits inside the lens
+        us=[u for u in range(-90,91) if inside(u,v) and inside(u,v+h)]; return (us[0],us[-1]) if us else None
+    g.append(quad(L,-25,25,-13,13,0,ORG[0],1.4)); g.append(quad(L,-18,18,-5,5,0,INK))
+    for v,gaps in ((-61,(8,)),(-33,(-22,20)),(-5,(-31,31)),(23,(-14,)),(51,(4,))):
+        c=chord(v,10)
+        if not c: continue
+        cuts=[c[0]]+[x for g0 in gaps for x in (g0-5,g0+5)]+[c[1]]
+        for p,q in zip(cuts[::2],cuts[1::2]):
+            if v==-5 and p<0<q: continue
+            if q-p>5: g.append(quad(L,p,q,v,v+10,0,INK))
     # 3, too broad: the highlighter has covered almost the whole page
-    P=Iso(CX(1),y0,1,1); g+=sheet(P,0,W,H,36,th,PAPER)
-    for r,(p,q) in enumerate(((-12,166),(4,186),(-16,176),(6,190),(-10,180),(2,168))): g.append(quad(P,p,q,row(r)+16,row(r)+40.5,0,ORG[0],1.2))
-    g+=lines(P,0,W,H,19,short=60)
-    tx,ty=P(168,row(5)+28); an=math.radians(-66); d=(math.cos(an),math.sin(an)); n=(-d[1],d[0])
-    q=lambda t,o:(tx+d[0]*t+n[0]*o,ty+d[1]*t+n[1]*o)
+    P=at(1); g+=page(P)
+    for r,(p,q) in enumerate(((-10,138),(4,154),(-13,146),(5,157),(-8,148))): g.append(quad(P,p,q,row(r)+15,row(r)+38.6,0,ORG[0],1.2))
+    g+=text(P,19,short=50)
+    tx,ty=P(140,row(4)+27); an=math.radians(-66); d=(math.cos(an),math.sin(an)); n=(-d[1],d[0]); m=.88
+    q=lambda t,o:(tx+(d[0]*t+n[0]*o)*m,ty+(d[1]*t+n[1]*o)*m)
     g.append(poly([q(0,-3),q(0,11),q(24,15),q(24,-15)],ORG[0])); g.append(poly([q(24,-17),q(24,17),q(46,22),q(46,-22)],INK))
     g.append(poly([q(46,-22),q(46,22),q(158,22),q(158,-22)],LIL[0])); g.append(poly([q(46,6),q(46,22),q(158,22),q(158,6)],LIL[1])); g.append(poly([q(158,-22),q(158,22),q(170,18),q(170,-18)],LIL[3]))
     # 210, overlap: two code pages sharing the same ground
-    w,h=134,166; P=Iso(CX(2)-2,y0-2,1,1); du,dv=54,56; Q=lambda u,v,z=0:P(u+du,v+dv,z)
-    g+=sheet(P,0,w,h,0,th,PAPER); g+=sheet(Q,-9,w,h,32,th,LIL)
-    g.append(poly([Q(0,0,-9),Q(w-du,0,-9),Q(w-du,h-dv,-9),Q(0,h-dv,-9)],ORG[0]))
-    g+=[quad(Q,p,q,v,v+7,-9,INK) for v,ws in ((16,((10,34),(41,68))),(40,((10,28),(35,50),(57,70))),(64,((10,44),(51,70))),(88,((10,30),(37,66)))) for p,q in ws]
-    g.append(flat_text(P,12,13,0,40,'209')); g.append(flat_text(Q,10,h-dv+14,-9,40,'210'))
+    du,dv=36,42; P=at(2,-4); Q=lambda u,v,z=0:P(u+du,v+dv,z)
+    g+=page(P,0,PAPER,0); g+=page(Q,-9,LIL)
+    g.append(poly([Q(0,0,-9),Q(W-du,0,-9),Q(W-du,H-dv,-9),Q(0,H-dv,-9)],ORG[0]))
+    g+=[quad(Q,p,q_,v,v+7,-9,INK) for v,ws in ((14,((10,38),(45,62),(69,94))),(37,((10,28),(35,60),(67,86))),(60,((10,44),(51,70),(77,96))),(83,((10,30),(37,66),(73,92))),(106,((10,36),(43,58)))) for p,q_ in ws]
+    g.append(flat_text(P,8,9,0,34,'209')); g.append(flat_text(Q,8,H-dv+9,-9,34,'210'))
     # 209, unclear second tag: the first tab is firm, the second is faint and unsure
-    w=146; P=Iso(CX(3),y0,1,1); FAINT='#ffc4ae'; a5,b5=(14,112); a2,b2=(14,100)
+    P=at(3); FAINT='#ffc4ae'; a4,b4=(12,100); a1,b1=(12,92)
     faint=lambda ps:f'<polygon points="{S(ps)}" fill="{FAINT}" stroke="{INK}" stroke-width="1.6" stroke-dasharray="5 5" stroke-linejoin="round"/>'
-    tab=lambda v:[P(w-2,v-26),P(w+54,v-26),P(w+54,v+26),P(w-2,v+26)]
-    g.append(poly(tab(148),YEL[0])); g.append(faint(tab(72)))
-    g+=sheet(P,0,w,H,36,th,PAPER)
-    g.append(quad(P,a5-5,b5+5,row(5)-6,row(5)+13,0,YEL[0],1.3))
-    g.append(faint([P(a2-5,row(2)-6),P(b2+5,row(2)-6),P(b2+5,row(2)+13),P(a2-5,row(2)+13)]))
-    g+=lines(P,0,w,H,31,skip={5:(a5,b5),2:(a2,b2)},short=50)
-    g.append(flat_text(P,w+20,134,0,42,'1')); g.append(flat_text(P,w+17,58,0,42,'?'))
-    # 19, works well: three matching pages, squared up, one clear mark
-    P=Iso(CX(4),y0-20,1,1)
-    for z in (20,10,0): g+=sheet(P,z,W,H,36,th,PAPER)
-    g.append(quad(P,9,W-9,row(4)-7,row(4)+14,0,YEL[0],1.5)); g+=lines(P,0,W,H,52,skip={4:(14,W-14)},short=60)
+    tab=lambda v:[P(W-2,v-24),P(W+50,v-24),P(W+50,v+24),P(W-2,v+24)]
+    g.append(poly(tab(114),YEL[0])); g.append(faint(tab(45))); g+=page(P)
+    g.append(quad(P,a4-5,b4+5,row(4)-6,row(4)+13,0,YEL[0],1.3)); g.append(faint([P(a1-5,row(1)-6),P(b1+5,row(1)-6),P(b1+5,row(1)+13),P(a1-5,row(1)+13)]))
+    g+=text(P,31,{4:(a4,b4),1:(a1,b1)})
+    g.append(flat_text(P,W+18,101,0,38,'1')); g.append(flat_text(P,W+15,32,0,38,'?'))
+    # 19, works well: one clean page, one clear mark
+    P=at(4); g+=page(P); g.append(quad(P,7,W-7,row(3)-7,row(3)+14,0,YEL[0],1.5)); g+=text(P,52,{3:(12,W-12)},50)
     for y in (738,802,914): g.append(f'<line x1="90" y1="{y}" x2="1830" y2="{y}" stroke="{INK}" stroke-width="1.5"/>')
     return '\n'.join(g)
 
@@ -176,7 +185,7 @@ def page_slides():
     rows=''
     for i,(c,a,n,why,fix) in enumerate(CODES):
         x=CX(i); rows+=T('code',x,622,290,f'Code {c}')+T('alpha',x,664,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why.replace('code 209','code&nbsp;209'))+T('cell',x,930,258,fix)
-    yield 'codes',BONE,INK,codes(),'Five pictures. Code 207: one tiny marked word under a magnifier. Code 3: a page almost fully highlighted. Code 210: two overlapping pages. Code 209: one firm tab and one uncertain tab. Code 19: three matching pages with one clear mark.',\
+    yield 'codes',BONE,INK,codes(),'Five pictures. Code 207: a magnifier picks out one marked word among many. Code 3: a page almost fully highlighted. Code 210: two overlapping pages. Code 209: one firm tab and one uncertain tab. Code 19: one clean page with one clear mark.',\
       '<h2 style="left:90px;top:80px;font-size:96px">Four codes are<br>where we split most</h2>'+T('p',1560,92,290,'Each picture shows why, and what good looks like.')\
       +T('cell lab',90,684,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
     m=''; det={5:('Agree the screening rule. No new contradictions.',380),14:('Five examples per problem code, signed off by all three.',296),21:('Check progress. Interim alpha of 0.84.',310),30:('0.85 or higher without the screening flag.',232)}

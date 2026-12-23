@@ -44,15 +44,17 @@ def settle():
             g.append(f'<g class="arrive" style="--x:0px;--y:{90+n*60}px">'+tower(x,y,R,[(kind,H/k,0)])+on_wall(View(x,y,.52),0,R,R,0,H/k/2,74,code,AUB)+'</g>')
     return '\n'.join(g)
 
-# 5 ---- one simple card per coder on a single background: light half = strength, orange half = next step
+# 5 ---- an open table. Each row grows out of one block of the tower; the ruler shows screening slips, 0 to 39
 FEED=[('C1','Very precise on clear codes','Match the team on code 3'),('C2','Reads content like the rest of us','Check screening before coding'),('C3','Nearly spotless on screening','Tell codes 209 and 210 apart')]
-CW,CT,SEAM,CB=562,262,712,984; PX=lambda i:88+i*591
+SLIPS=(1,37,1); ROW=lambda i:384+i*230; TX=(430,596,1000,1420)      # rows, and where the four columns start
 def people():
-    k=View(0,0,.52).h; g=[]; r=32
-    for i in range(3):
-        x,e=PX(i),PX(i)+CW
-        g.append(f'<path d="M{x} {SEAM}V{CT+r}A{r} {r} 0 0 1 {x+r} {CT}H{e-r}A{r} {r} 0 0 1 {e} {CT+r}V{SEAM}Z" fill="{OFF}"/><path d="M{x} {SEAM}H{e}V{CB-r}A{r} {r} 0 0 1 {e-r} {CB}H{x+r}A{r} {r} 0 0 1 {x} {CB-r}Z" fill="{ORG}"/>')
-        g.append(tower(e-44-58,SEAM+6,58,[('blu',330/k,0)]))
+    k=View(0,0,.52).h; h=230; R=140
+    g=[tower(88+R,ROW(3)+60,R,[('aub',(h+60)/k,0),('pnk',h/k,0),('blu',h/k,0)])]
+    for i,n in enumerate(SLIPS):
+        y=ROW(i); b=y+176; x0,x1=TX[3],1830
+        g.append(f'<line x1="{88+2*R}" y1="{y}" x2="{x1}" y2="{y}" stroke="{AUB}" stroke-width="2"/>')
+        g.append(f'<path d="M{x0} {b-34}V{b}H{x1}V{b-34}M{(x0+x1)/2} {b-16}V{b}" fill="none" stroke="{AUB}" stroke-width="2"/>')
+        g.append(tower(x0+(x1-x0)*n/39,b-5,8.5,[('org',42/k,0)]))
     return '\n'.join(g)
 
 def deck():
@@ -66,10 +68,13 @@ def deck():
     side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} of items</b>{line}')
     yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so we keep the shared answer: 87% of items. On the right, all three blocks show different codes, so we review it together: 13% of items.',\
       side(92,'Two agree,<br>it’s in.','87%','We keep the shared answer.')+side(1052,'If not,<br>we talk.','13%','We review them together each week.')
-    t=''.join(T('who',PX(i)+38,296,300,n)+T('point',PX(i)+44,532,330,f'<small>Strength</small>{up}')+T('point',PX(i)+44,762,440,f'<small>Next step</small>{nxt}') for i,(n,up,nxt) in enumerate(FEED))
-    yield 'people',AUB,OFF,people(),'Three cards, one per coder. The light half shows a strength and the orange half shows the next step.',\
+    t=''.join(T('col',x,326,400,h) for x,h in zip(TX,('Coder','Strength','Next step','Screening slips')))
+    for i,(n,up,nxt) in enumerate(FEED):
+        y=ROW(i)+34; t+=T('item',TX[0],y,150,n)+T('item',TX[1],y,370,up)+T('item',TX[2],y,370,nxt)+T('item',TX[3],y,400,f'{SLIPS[i]} of 39')
+    yield 'people',OFF,AUB,people(),'A table with one row per coder: a strength, a next step and screening slips. C1 has 1 of 39, C2 has 37 and C3 has 1.',\
       '<h2 style="left:86px;top:74px;font-size:116px;line-height:1.02">What each of us takes away</h2>'+t
-V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
+V2=CSS+SLIP+'''  .col { font-size:26px; line-height:1.3; color:#7a5560; } .item { font:400 40px/1.14 "Source Serif 4",serif; letter-spacing:-.02em; text-wrap:balance; }
+  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }

@@ -50,17 +50,18 @@ def title():
         if k: g.append(links(k))
     return '\n'.join(g)
 
-# 2 ---- one long page with 1,076 words: 33 full lines of 32, and a last line of 20
+# 2 ---- one tall page with 1,076 words: 48 full lines of 22, and a last line of 20.
+#        It runs off the bottom of the slide, so the lines to talk about sit at the head, in full view.
 def score():
-    W,H,fold=905,825,108; P=Iso(532,712,1,1); g=sheet(P,0,W,H,fold,12,WHT); rnd=random.Random(3); n=0
-    m=36; row=(H-2*m-8)/34
+    W,H,fold=760,1250,120; P=Iso(334,952,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
+    m=36; row=(H-2*m-8)/49
     hl=[];ink=[]
-    for r in range(34):
-        cnt=32 if r<33 else 20; right=W-fold-10 if m+r*row<fold else W-m  # lines beside the folded corner stop short of it
-        ws=[rnd.uniform(.55,1.5) for _ in range(32)]; full=right-m; k=(full-31*7)/sum(ws)
+    for r in range(49):
+        cnt=22 if r<48 else 20; right=W-fold-10 if m+r*row<fold else W-m  # lines beside the folded corner stop short of it
+        ws=[rnd.uniform(.55,1.5) for _ in range(22)]; full=right-m; k=(full-21*7)/sum(ws)
         x=m; v=H-m-(r+1)*row
         for w in ws[:cnt]:
-            w*=k; c=HI if n<783 else LIL[0] if n<939 else ORG[0]
+            w*=k; c=ORG[0] if n<137 else LIL[0] if n<293 else HI
             hl.append(quad(P,x-3.7,x+w+3.7,v+1.5,v+row-3,0,c)); ink.append(quad(P,x,x+w,v+row*.36,v+row*.36+5,0,INK)); x+=w+7; n+=1
     assert n==1076
     return '\n'.join(g+hl+ink)
@@ -122,7 +123,7 @@ def page_slides():
     yield 'score',HI,INK,score(),'A page of 1,076 words, one per item: 783 matched exactly, 156 partly matched and 137 to talk through.',\
       '<h2 class="giant" style="left:74px;top:34px">0.828</h2>'+T('lead',1180,84,650,'Our agreement is strong, and close to where we want it')\
       +T('stat',1180,232,350,'<b>0.819</b>with the screening flag')+T('stat',1560,232,300,'<b>0.85</b>our 30-day target')+T('p',94,436,330,'Overall alpha, without the screening flag')\
-      +'<ul class="key" style="left:94px;top:838px">'+''.join(f'<li><i style="background:{c};outline:2px solid {INK}"></i>{t}</li>' for c,t in ((HI,'<b>783</b> matched exactly'),(LIL[0],'<b>156</b> partly matched'),(ORG[0],'<b>137</b> to talk through')))+'</ul>'
+      +'<ul class="key" style="left:94px;top:592px">'+''.join(f'<li><i style="background:{c};outline:2px solid {INK}"></i>{t}</li>' for c,t in ((HI,'<b>783</b> matched exactly'),(LIL[0],'<b>156</b> partly matched'),(ORG[0],'<b>137</b> to talk through')))+'</ul>'
     yield 'screening',INK,'#f2f1eb',screening(),'Piles of pages showing contradictory screening rows: one for C1, 37 for C2 and one for C3.',\
       '<h2 style="left:90px;top:80px;font-size:96px">One screening gap<br><span class="q">easy to close</span></h2>'\
       +T('num',1480,88,300,'37')+T('num sm',0,0,90,'1','left:630px;top:314px')+T('num sm',0,0,90,'1','left:1672px;top:624px')\

@@ -56,7 +56,7 @@ def score():
     m=36; row=(H-2*m-8)/34
     hl=[];ink=[]
     for r in range(34):
-        cnt=32 if r<33 else 20; right=W-m-(max(0,fold-(r*row)) if r*row<fold else 0)
+        cnt=32 if r<33 else 20; right=W-fold-10 if m+r*row<fold else W-m  # lines beside the folded corner stop short of it
         ws=[rnd.uniform(.55,1.5) for _ in range(32)]; full=right-m; k=(full-31*7)/sum(ws)
         x=m; v=H-m-(r+1)*row
         for w in ws[:cnt]:

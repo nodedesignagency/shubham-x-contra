@@ -106,7 +106,7 @@ def lines(P,z,W,H,seed,rows=8,pitch=24,v0=20,skip={},lo=14,short=0):
     return g
 def codes():
     # every page is the same size and thickness, standing on the same line
-    y0,W,H,FO,th=530,142,178,30,8; g=[]; PIT=23; row=lambda r:16+r*PIT
+    y0,W,H,FO,th=482,142,178,30,8; g=[]; PIT=23; row=lambda r:16+r*PIT
     page=lambda P,z=0,cols=PAPER,fold=FO:sheet(P,z,W,H,fold,th,cols)
     text=lambda P,seed,skip={},short=40:lines(P,0,W,H,seed,7,PIT,16,skip,12,short)
     at=lambda i,dx=0:Iso(CX(i)+dx,y0,1,1)
@@ -184,13 +184,13 @@ def page_slides():
       +f'<ul class="key" style="left:94px;top:904px"><li><i style="background:{ORG[0]}"></i>Marked out at screening</li><li><i style="background:{HI}"></i>Codes filled in anyway</li></ul>'
     rows=''
     for i,(c,a,n,why,fix) in enumerate(CODES):
-        x=CX(i); rows+=T('code',x,622,290,f'Code {c}')+T('alpha',x,664,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why.replace('code 209','code&nbsp;209'))+T('cell',x,930,258,fix)
+        x=CX(i); rows+=T('code',x,576,290,f'Code {c}')+T('alpha',x,634,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why.replace('code 209','code&nbsp;209'))+T('cell',x,930,258,fix)
     yield 'codes',BONE,INK,codes(),'Five pictures. Code 207: a magnifier picks out one marked word among many. Code 3: a page almost fully highlighted. Code 210: two overlapping pages. Code 209: one firm tab and one uncertain tab. Code 19: one clean page with one clear mark.',\
       '<h2 style="left:90px;top:80px;font-size:96px">Four codes are<br>where we split most</h2>'+T('p',1030,232,800,'Each picture shows why, and what good looks like.','text-align:right;white-space:nowrap')\
-      +T('cell lab',90,684,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
+      +T('cell lab',90,654,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
     m=''; det={5:('Agree the screening rule. No new contradictions.',380),14:('Five examples per problem code, signed off by all three.',296),21:('Check progress. Interim alpha of 0.84.',310),30:('0.85 or higher without the screening flag.',232)}
     for d,name in MILE.items(): t,w=det[d]; m+=T('step',round(PX(d)+7),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')
     yield 'plan',LIL[0],INK,plan(),'Thirty pages, one per day, stepping upward. Days 5, 14, 21 and 30 are highlighted.',\
       '<h2 class="big" style="left:84px;top:64px">30 days<br>to 0.85</h2>'+m+T('mark',90,558,240,'<small>Today</small>0.828')+T('mark',1090,356,240,'0.84')+T('mark',1520,212,360,'0.85','font-size:128px')
-PAGE_CSS=CSS+'  .pile { font-size:56px; line-height:1.1; letter-spacing:-.02em; word-spacing:.08em; font-weight:440; text-align:center; }\n'
+PAGE_CSS=CSS+'  .alpha { font-size:60px; letter-spacing:-.02em; }\n  .pile { font-size:56px; line-height:1.1; letter-spacing:-.02em; word-spacing:.08em; font-weight:440; text-align:center; }\n'
 if __name__=='__main__': build(page_slides(),'deck-pages.html','Where our coding lines up',PAGE_CSS)

@@ -191,6 +191,6 @@ def page_slides():
     m=''; det={5:('Agree the screening rule. No new contradictions.',380),14:('Five examples per problem code, signed off by all three.',296),21:('Check progress. Interim alpha of 0.84.',310),30:('0.85 or higher without the screening flag.',232)}
     for d,name in MILE.items(): t,w=det[d]; m+=T('step',round(PX(d)+7),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')
     yield 'plan',LIL[0],INK,plan(),'Thirty pages, one per day, stepping upward. Days 5, 14, 21 and 30 are highlighted.',\
-      '<h2 class="big" style="left:84px;top:64px">30 days<br>to 0.85</h2>'+m+T('mark',90,558,240,'<small>Today</small>0.828')+T('mark',1090,356,240,'0.84')+T('mark',1520,212,360,'0.85','font-size:128px')
+      '<h2 class="big" style="left:84px;top:64px">30 days<br>to 0.85</h2>'+m+T('mark',90,548,240,'<small>Today</small>0.828')+T('mark',1104,374,240,'0.84')+T('mark',1558,279,240,'0.85')
 PAGE_CSS=CSS+'  .alpha { font-size:60px; letter-spacing:-.02em; }\n  .pile { font-size:56px; line-height:1.1; letter-spacing:-.02em; word-spacing:.08em; font-weight:440; text-align:center; }\n'
 if __name__=='__main__': build(page_slides(),'deck-pages.html','Where our coding lines up',PAGE_CSS)

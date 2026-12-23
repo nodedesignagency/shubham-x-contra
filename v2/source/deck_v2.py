@@ -82,7 +82,7 @@ V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:650; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
+  .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:400; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
   .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
   .lane { font:400 46px/1.1 "Source Serif 4",serif; } .gate { font:380 58px/1.02 "Source Serif 4",serif; letter-spacing:-.03em; color:#faf5f2; }
   .out { font-size:32px; line-height:1.35; } .out b { display:block; font:380 108px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; } .out.sm { font-size:28px; } .out.sm b { font-size:56px; }

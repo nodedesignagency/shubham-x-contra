@@ -53,7 +53,7 @@ def title():
 # 2 ---- one tall page with 1,076 words: 48 full lines of 22, and a last line of 20.
 #        It runs off the bottom of the slide, so the lines to talk about sit at the head, in full view.
 def score():
-    W,H,fold=760,1250,120; P=Iso(334,952,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
+    W,H,fold=760,1250,120; P=Iso(404,1008,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
     m=36; row=(H-2*m-8)/49
     hl=[];ink=[]
     for r in range(49):

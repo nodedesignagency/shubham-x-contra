@@ -1,7 +1,7 @@
 """Deck v2, "How our answers stack up". Run: python3 deck_v2.py  ->  ../inter-coder-agreement-deck-v2.html"""
 from v2 import *
 from titles import solid, rounded
-from towers import towers, KIND, TITLE, SLIP
+from towers import towers, on_wall, KIND, TITLE, SLIP
 MID,DEEP='#5b7eea','#3f63d6'
 def tower(x,y,R,levels,tilt=.52,slide=0):
     """Corner-on tower. levels = (color name, height, slid forward?) from the bottom up."""
@@ -23,16 +23,17 @@ def wall():
         rows.append(f'<g class="arrive" style="--x:0px;--y:{120+r*70}px">'+''.join(g)+'</g>')
     return '\n'.join(rows)
 
-# 3 ---- every tower is full agreement (1.0) tall; orange is the gap still to close
-CODES=[('207',.403,'blu','Rare, so each split weighs more','Collect five borderline examples'),('3',.486,'pnk','So broad it catches everything','Say clearly what stays out'),
- ('210',.616,'aub','Easily swapped with code 209','Write one rule to separate them'),('209',.667,'blu','Hard to judge as a second code','Define main and second codes'),('19',.977,'pnk','Clear wording, so we all see it','Copy how it is written')]
-CX=lambda i:90+i*354; FULL=396; BASE=738
+# 3 ---- a staircase: tower height = alpha, to scale from the bottom edge. Orange needs work, blue works
+CODES=[('207',.403,'Rarely comes up'),('3',.486,'Too broad'),('210',.616,'Mixed up with 209'),('209',.667,'Unclear as a second code'),('19',.977,'Clear to all of us')]
+CX=lambda i:90+i*364; R3,SCALE=142,760
 def codes():
     k=View(0,0,.52).h; g=[]
-    for i,(_,a,c,*_r) in enumerate(CODES):
-        H=FULL/k; g.append(f'<g class="arrive" style="--x:0px;--y:{90+i*50}px">'+tower(CX(i)+84,BASE-44,84,[(c,H*a,0),('org',H*(1-a),0)])+'</g>')
+    for i,(c,a,_) in enumerate(CODES):
+        V=View(CX(i)+R3,1080,.52); H=SCALE*a/k; kind='org' if a<.8 else 'blu'
+        t=tower(CX(i)+R3,1080,R3,[(kind,H,0)])+on_wall(V,-R3,0,0,R3,H-92,56,'Code',OFF)+on_wall(V,0,R3,R3,0,H-92,92,c,AUB)
+        g.append(f'<g class="arrive" style="--x:0px;--y:{160+i*110}px">{t}</g>')
     return '\n'.join(g)
-split_y=lambda a:BASE-FULL*a-44
+text_y=lambda a:round(1080-SCALE*a-R3*.52)-166
 
 # 4 ---- three answers in, one gate, two ways out. Band heights are to scale: 939 and 137 of 1,076 items
 def settle():
@@ -64,11 +65,9 @@ def deck():
     yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
       '<div class="big" style="left:72px;top:36px">72.8<span style="margin-left:.035em">%</span></div><h2 class="claim" style="left:1130px;top:100px;width:700px">of items got the same codes from all three of us</h2>'\
       +T('stat',1130,298,300,'<b>0.828</b>overall alpha')+T('stat',1450,298,380,'<b>0.819</b>with the screening flag')+T('quiet',94,438,600,'Each cube is 1% of our 1,076 items')
-    t=''
-    for i,(c,a,_,why,fix) in enumerate(CODES):
-        t+=T('score',CX(i)+184,round(split_y(a))-36,170,f'{a:.3f}')+T('code',CX(i),784,300,f'Code {c}')+T('note',CX(i),830,290,why)+T('note next',CX(i),926,290,fix)
-    yield 'codes',OFF,AUB,codes(),'Five towers of equal height. The colored part is the alpha score: 0.403 for code 207, 0.486 for code 3, 0.616 for code 210, 0.667 for code 209 and 0.977 for code 19. The orange part is the gap to full agreement.',\
-      '<h2 style="left:88px;top:70px;font-size:96px">Four codes we read differently</h2>'+T('p',1420,137,410,'Orange is the gap to full agreement','text-align:right;white-space:nowrap;left:1330px;width:500px')+t
+    t=''.join(T('score',CX(i),text_y(a),350,f'<b>{a:.3f}</b>{why}') for i,(_,a,why) in enumerate(CODES))
+    yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
+      '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t
     yield 'settle','#f7b5ff',AUB,settle(),'Flow diagram. Three answers reach a check: do two match? 939 items pass straight through and 137 go to a review panel.',\
       '<h2 style="left:88px;top:70px;font-size:120px;line-height:1">Two agree, it’s in.<br>If not, we talk.</h2>'+''.join(T('lane',94,y,400,n,f'color:{c}') for n,y,c in (('C1',427,AUB),('C2',549,AUB),('C3',671,AUB)))\
       +T('gate',596,488,270,'Do at least two match?')+T('out',940,434,860,'<b>Yes, 939 items</b>The shared answer goes straight in.')+T('gate',1134,844,260,'Review panel','font-size:52px')\
@@ -83,9 +82,8 @@ V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .score { font:400 64px/1.1 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .code { font-size:32px; font-weight:650; } .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
-  .next { padding-top:14px; border-top:2px solid currentColor; }
+  .score { font-size:28px; line-height:1.3; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
+  .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
   .lane { font:400 46px/1.1 "Source Serif 4",serif; } .gate { font:380 58px/1.02 "Source Serif 4",serif; letter-spacing:-.03em; color:#faf5f2; }
   .out { font-size:32px; line-height:1.35; } .out b { display:block; font:380 108px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; } .out.sm { font-size:28px; } .out.sm b { font-size:56px; }
   .who { font:360 170px/1 "Source Serif 4",serif; letter-spacing:-.05em; color:#340716; } #people .note { color:#340716; }

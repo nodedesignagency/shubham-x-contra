@@ -186,7 +186,7 @@ def page_slides():
     for i,(c,a,n,why,fix) in enumerate(CODES):
         x=CX(i); rows+=T('code',x,622,290,f'Code {c}')+T('alpha',x,664,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why.replace('code 209','code&nbsp;209'))+T('cell',x,930,258,fix)
     yield 'codes',BONE,INK,codes(),'Five pictures. Code 207: a magnifier picks out one marked word among many. Code 3: a page almost fully highlighted. Code 210: two overlapping pages. Code 209: one firm tab and one uncertain tab. Code 19: one clean page with one clear mark.',\
-      '<h2 style="left:90px;top:80px;font-size:96px">Four codes are<br>where we split most</h2>'+T('p',1560,92,290,'Each picture shows why, and what good looks like.')\
+      '<h2 style="left:90px;top:80px;font-size:96px">Four codes are<br>where we split most</h2>'+T('p',1030,232,800,'Each picture shows why, and what good looks like.','text-align:right;white-space:nowrap')\
       +T('cell lab',90,684,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
     m=''; det={5:('Agree the screening rule. No new contradictions.',380),14:('Five examples per problem code, signed off by all three.',296),21:('Check progress. Interim alpha of 0.84.',310),30:('0.85 or higher without the screening flag.',232)}
     for d,name in MILE.items(): t,w=det[d]; m+=T('step',round(PX(d)+7),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')

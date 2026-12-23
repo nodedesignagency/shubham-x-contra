@@ -89,17 +89,25 @@ def screening():
     return '\n'.join(g)
 def line2(p,q,w): return f'<line x1="{f(p[0])}" y1="{f(p[1])}" x2="{f(q[0])}" y2="{f(q[1])}" stroke="{INK}" stroke-width="{w}" stroke-linecap="round"/>'
 
-# 4 ---- ten lines per page set; yellow lines = alpha out of ten
+# 4 ---- the gap between the three pages = 1 - alpha, to scale: far apart where we split, one neat pad where we agree
+GAP_K=232
+#          (row, from, to) marked by C1, C2, C3; the same passage only where the code works well
+MARKS={'207':[(4,14,92),(1,60,136),(2,14,70)],'3':[(5,30,116),(2,14,96),(0,50,120)],'210':[(3,52,136),(3,14,80),(1,14,74)],'209':[(5,14,84),(0,60,136),(2,72,136)],'19':[(4,14,136)]*3}
 def codes():
-    g=[]; W,H,gap=168,214,76; split=[2,7,4,9,0,5]
-    for i,(_,a,*_r) in enumerate(CODES):
-        P=Iso(CX(i),340,.98,.98); bad=set(split[:10-round(a*10)]); rnd=random.Random(21+i)
-        for k,c in ((2,GRN),(1,('#ffffff','#d9d7cc','#ffffff','#bdbbb0')),(0,LIL)):
-            z=k*gap; g+=sheet(P,z,W,H,34,7,c,1.4)
-            for r in range(10):
-                v=14+r*18.6; e=W-14 if r<8 else W-44
-                g.append(quad(P,12,e,v,v+13,z,ORG[0] if r in bad else HI,1.1))
-                for p,q in words(rnd,17,e-5,8,26,5): g.append(quad(P,p,q,v+4.4,v+8.4,z,INK))
+    g=[]; W,H,th=150,190,5
+    for i,(c,a,*_r) in enumerate(CODES):
+        gap=GAP_K*(1-a); P=Iso(CX(i),532-2*gap,1,1); good=a>.9
+        def ties(k):   # dashed lines between matching corners show the gap
+            return '' if good else ''.join(f'<line x1="{f(P(*q)[0])}" y1="{f(P(*q,(k-1)*gap+th)[1])}" x2="{f(P(*q)[0])}" y2="{f(P(*q,k*gap)[1])}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="3 6"/>' for q in ((0,0),(W,H-34)))
+        for k,col in ((2,GRN),(1,('#ffffff','#d9d7cc','#ffffff','#bdbbb0')),(0,LIL)):
+            z=k*gap; rnd=random.Random(40+3*i+k); g+=sheet(P,z,W,H,34,th,col,1.4)
+            r0,x0,x1=MARKS[c][k]; g.append(quad(P,x0-5,x1+5,17+r0*23,34+r0*23,z,HI if good else ORG[0],1.2))
+            for r in range(7):
+                v=22+r*23; lo,hi=14,(W-60 if r==0 else W-44 if r==6 else W-14)
+                for p,q in ([(lo,x0-14),(x0,x1),(x1+14,hi)] if r==r0 else [(lo,hi)]):
+                    if q-p>10:
+                        for m,n in words(rnd,p,q,12,34,7): g.append(quad(P,m,n,v,v+7,z,INK))
+            if k: g.append(ties(k))
     for y in (738,802,914): g.append(f'<line x1="90" y1="{y}" x2="1830" y2="{y}" stroke="{INK}" stroke-width="1.5"/>')
     return '\n'.join(g)
 
@@ -133,9 +141,9 @@ def page_slides():
       +f'<ul class="key" style="left:94px;top:904px"><li><i style="background:{ORG[0]}"></i>Marked out at screening</li><li><i style="background:{HI}"></i>Codes filled in anyway</li></ul>'
     rows=''
     for i,(c,a,n,why,fix) in enumerate(CODES):
-        x=CX(i); rows+=T('code',x,622,290,f'Code {c}')+T('alpha',x,664,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why)+T('cell',x,930,258,fix)
-    yield 'codes',BONE,INK,codes(),'Five codes compared. Of ten lines, four are yellow for code 207, five for code 3, six for code 210, seven for code 209 and all ten for code 19.',\
-      '<h2 class="mid" style="left:90px;top:66px">Four codes are where we split most</h2>'+T('p',1510,80,330,'Yellow lines show<br>alpha, out of ten.')\
+        x=CX(i); rows+=T('code',x,622,290,f'Code {c}')+T('alpha',x,664,290,f'{a:.3f}')+T('cell',x,752,290,f'{n} uses')+T('cell',x,818,258,why.replace('code 209','code&nbsp;209'))+T('cell',x,930,258,fix)
+    yield 'codes',BONE,INK,codes(),'Five codes compared. Three pages per code sit further apart the more the coders split: widest for code 207, closed into one pad for code 19.',\
+      '<h2 class="mid" style="left:90px;top:66px">Four codes are where we split most</h2>'+T('p',1510,80,330,'The wider the gap,<br>the more we split.')\
       +T('cell lab',90,684,200,'Alpha')+T('cell lab',90,752,200,'Times used')+T('cell lab',90,818,200,'Likely reason')+T('cell lab',90,930,200,'Next step')+rows
     m=''; det={5:('Agree the screening rule. No new contradictions.',380),14:('Five examples per problem code, signed off by all three.',296),21:('Check progress. Interim alpha of 0.84.',310),30:('0.85 or higher without the screening flag.',232)}
     for d,name in MILE.items(): t,w=det[d]; m+=T('step',round(PX(d)+7),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')

@@ -1,3 +1,4 @@
+"""Draws the lilac alternative title only (../title-lilac.html). The deck itself is built by deck.py"""
 import base64
 from cards import scene,VARS
 font=base64.b64encode(open('mona.woff2','rb').read()).decode()
@@ -65,4 +66,4 @@ def page(P,path,frame):
 </html>
 ''')
 import os; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
-page(VARS['a'],R+'index.html','#0b0e0d'); page(VARS['d'],R+'title-lilac.html','#17131f')
+page(VARS['d'],R+'title-lilac.html','#17131f')

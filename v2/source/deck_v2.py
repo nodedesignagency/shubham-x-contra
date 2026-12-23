@@ -1,7 +1,7 @@
 """Deck v2, "How our answers stack up". Run: python3 deck_v2.py  ->  ../inter-coder-agreement-deck-v2.html"""
 from v2 import *
 from titles import solid, rounded
-from towers import towers, KIND, TITLE, SLIP
+from towers import towers, on_wall, KIND, TITLE, SLIP
 MID,DEEP='#5b7eea','#3f63d6'
 def tower(x,y,R,levels,tilt=.52,slide=0):
     """Corner-on tower. levels = (color name, height, slid forward?) from the bottom up."""
@@ -35,16 +35,13 @@ def codes():
         g.append(f'<g class="arrive" style="--x:0px;--y:{160+i*110}px">{lead}{tower(x+R3,1080,R3,[("org" if a<.8 else "blu",SCALE*a/k,0)])}</g>')
     return '\n'.join(g)
 
-# 4 ---- three answers in, one gate, two ways out. Band heights are to scale: 939 and 137 of 1,076 items
+# 4 ---- one row of three answers per side, like a row across the title towers: two match, or none do
 def settle():
-    D=(16,20); g=[]; rect=lambda x0,y0,x1,y1:[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
-    for y,face,side in ((404,BLU,'#7f9be0'),(526,OFF,'#d3c2c4'),(648,'#e48df3','#b95ccb')): g.append(solid(rect(-30,y,620,y+100),(0,18),face,side))
-    yes=360*939/1076; no=360-yes
-    g.append(solid(rect(800,404,1960,404+yes),(0,18),BLU,'#7f9be0'))
-    y1=404+yes+14; yc=880
-    pts=[(800,y1),(1010,y1),(1010,yc),(1120,yc),(1120,yc+no),(1010-no,yc+no),(1010-no,y1+no),(800,y1+no)]
-    g.append(solid(pts,(0,14),ORG,'#c22c08'))
-    g.append(solid(rect(560,364,880,798),D,AUB,'#1c030b')); g.append(solid(rect(1100,810,1410,990),D,AUB,'#1c030b'))
+    k=View(0,0,.52).h; R,H=122,168; g=[poly([(960,0),(1920,0),(1920,1080),(960,1080)],'#f7b5ff')]
+    for x0,row in ((88,(('blu','207',0),('blu','207',0),('org','3',46))),(1048,(('org','207',-22),('org','3',46),('org','210',-44)))):
+        for n,(kind,code,dy) in enumerate(row):
+            x=x0+R+n*(2*R+25)-(25 if x0==88 and n==1 else 0); y=646+dy   # the matching pair touches
+            g.append(f'<g class="arrive" style="--x:0px;--y:{90+n*60}px">'+tower(x,y,R,[(kind,H/k,0)])+on_wall(View(x,y,.52),0,R,R,0,H/k/2,74,code,AUB)+'</g>')
     return '\n'.join(g)
 
 # 5 ---- one full-height column per coder; the orange block is the thing to work on
@@ -68,10 +65,9 @@ def deck():
     t=''.join(T('score',CX(i),text_y(a),330,f'<strong>Code {c}</strong><b>{a:.3f}</b>{why}') for i,(c,a,why) in enumerate(CODES))
     yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
       '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t
-    yield 'settle','#f7b5ff',AUB,settle(),'Flow diagram. Three answers reach a check: do two match? 939 items pass straight through and 137 go to a review panel.',\
-      '<h2 style="left:88px;top:70px;font-size:120px;line-height:1">Two agree, it’s in.<br>If not, we talk.</h2>'+''.join(T('lane',94,y,400,n,f'color:{c}') for n,y,c in (('C1',427,AUB),('C2',549,AUB),('C3',671,AUB)))\
-      +T('gate',596,488,270,'Do at least two match?')+T('out',940,434,860,'<b>Yes, 939 items</b>The shared answer goes straight in.')+T('gate',1134,844,260,'Review panel','font-size:52px')\
-      +T('out sm',1464,800,390,'<b>No, 137 items</b>Meets weekly, picks one answer and adds the rule to our guide.')
+    side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} items</b>{line}')
+    yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so the item is settled. On the right, all three blocks show different codes, so a panel decides.',\
+      side(92,'Two agree,<br>it’s in.',939,'The shared code goes straight in.')+side(1052,'If not,<br>we talk.',137,'A weekly panel picks one code together.')
     t=''
     for i,(_,n) in enumerate(COL):
         t+=f'<div class="who" style="left:{i*640+(88 if i==0 else 56)}px;top:330px">{n}</div>'
@@ -84,8 +80,7 @@ V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
   .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:400; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
   .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
-  .lane { font:400 46px/1.1 "Source Serif 4",serif; } .gate { font:380 58px/1.02 "Source Serif 4",serif; letter-spacing:-.03em; color:#faf5f2; }
-  .out { font-size:32px; line-height:1.35; } .out b { display:block; font:380 108px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; } .out.sm { font-size:28px; } .out.sm b { font-size:56px; }
+  .outcome { font-size:30px; line-height:1.35; } .outcome b { display:block; font:380 96px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; }
   .who { font:360 170px/1 "Source Serif 4",serif; letter-spacing:-.05em; color:#340716; } #people .note { color:#340716; }
 '''
 if __name__=='__main__': build(deck,css=V2,title_text='How our answers stack up')

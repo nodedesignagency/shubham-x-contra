@@ -66,23 +66,25 @@ def score():
     assert n==1076
     return '\n'.join(g+hl+ink)
 
-# 3 ---- one sheet per contradictory row
+# 3 ---- one sheet per contradictory row; three piles on one baseline, the same gap apart
+PILE_K,PILE_X,PILE_GAP,PILE_Y=.742,544,52,822
+PILE_W=(330*U[0]+380*V[0])*PILE_K
+pile_x=lambda k:PILE_X+k*(PILE_W+PILE_GAP)
 def screening():
-    W,H,th=330,380,13; rnd=random.Random(7); g=[]; dx,dy=430,176
+    W,H,th=330,380,13; rnd=random.Random(7); g=[]
     for k,n in enumerate((1,37,1)):
-        bx,by=490+k*dx,574+k*dy; bx+=(0,0,24)[k]; L=[]
+        bx,by=pile_x(k),PILE_Y; L=[]
         for i in range(n):
-            j,q=(0,0) if i in (0,n-1) else (rnd.uniform(-7,7),rnd.uniform(-2,2))
-            L+=sheet(Iso(bx+j,by-i*th+q,1,1),0,W,H,54,th,CODERS[k],1.3,i==n-1)
-        P=Iso(bx,by-(n-1)*th,1,1); r2=random.Random(5)
+            j,q=(0,0) if i in (0,n-1) else (rnd.uniform(-5,5),rnd.uniform(-2,2))
+            L+=sheet(Iso(bx+j,by-i*th+q,PILE_K,PILE_K),0,W,H,54,th,CODERS[k],1.3,i==n-1)
+        P=Iso(bx,by-(n-1)*th,PILE_K,PILE_K); r2=random.Random(5)
         L.append(quad(P,28,64,H-70,H-34,0,ORG[0],1.6))
         for a,b in (((36,H-62),(56,H-42)),((36,H-42),(56,H-62))): L.append(line2(P(*a),P(*b),4))
         L.append(quad(P,80,190,H-59,H-46,0,INK))
         for r in range(7):
             v=H-116-r*34
             if r in (1,2,5): L.append(quad(P,22,(230,170,290)[(1,2,5).index(r)],v-6,v+17,0,HI,1.2))
-            for a,b in words(r2,28 if r<6 else 120,W-28,14,46,8): L.append(quad(P,a,b,v+1,v+9,0,INK))
-        x,y=P(24,20,0); L.append(f'<text transform="matrix({U[0]} {U[1]} {-V[0]} {-V[1]} {f(x)} {f(y)})" font-size="56" font-weight="480" letter-spacing="-2.5" fill="{INK}">C{k+1}</text>')
+            for a,b in words(r2,28,W-28 if r<6 else W-130,14,46,8): L.append(quad(P,a,b,v+1,v+9,0,INK))
         g.append('<g>'+'\n'.join(L)+'</g>')
     return '\n'.join(g)
 def line2(p,q,w): return f'<line x1="{f(p[0])}" y1="{f(p[1])}" x2="{f(q[0])}" y2="{f(q[1])}" stroke="{INK}" stroke-width="{w}" stroke-linecap="round"/>'
@@ -126,7 +128,7 @@ def page_slides():
       +'<ul class="key" style="left:94px;top:592px">'+''.join(f'<li><i style="background:{c};outline:2px solid {INK}"></i>{t}</li>' for c,t in ((HI,'<b>783</b> matched exactly'),(LIL[0],'<b>156</b> partly matched'),(ORG[0],'<b>137</b> to talk through')))+'</ul>'
     yield 'screening',INK,'#f2f1eb',screening(),'Piles of pages showing contradictory screening rows: one for C1, 37 for C2 and one for C3.',\
       '<h2 style="left:90px;top:80px;font-size:96px">One screening gap<br><span class="q">easy to close</span></h2>'\
-      +T('num',1480,88,300,'37')+T('num sm',0,0,90,'1','left:630px;top:314px')+T('num sm',0,0,90,'1','left:1672px;top:624px')\
+      +''.join(T('pile',round(pile_x(k)),944,round(PILE_W),t) for k,t in enumerate(('C1: 1','C2: 37','C3: 1')))\
       +T('p',94,650,400,'39 of 3,228 rows were marked out at screening but still had codes filled in. Our guide doesn’t cover that case yet.')\
       +f'<ul class="key" style="left:94px;top:904px"><li><i style="background:{ORG[0]}"></i>Marked out at screening</li><li><i style="background:{HI}"></i>Codes filled in anyway</li></ul>'
     rows=''
@@ -139,4 +141,5 @@ def page_slides():
     for d,name in MILE.items(): t,w=det[d]; m+=T('step',round(PX(d)+7),872,w,f'<b>Day {d}</b><strong>{name}</strong>{t}')
     yield 'plan',LIL[0],INK,plan(),'Thirty pages, one per day, stepping upward. Days 5, 14, 21 and 30 are highlighted.',\
       '<h2 class="big" style="left:84px;top:64px">30 days<br>to 0.85</h2>'+m+T('mark',90,558,240,'<small>Today</small>0.828')+T('mark',1090,356,240,'0.84')+T('mark',1520,212,360,'0.85','font-size:128px')
-if __name__=='__main__': build(page_slides(),'deck-pages.html','Where our coding lines up')
+PAGE_CSS=CSS+'  .pile { font-size:56px; line-height:1.1; letter-spacing:-.02em; word-spacing:.08em; font-weight:440; text-align:center; }\n'
+if __name__=='__main__': build(page_slides(),'deck-pages.html','Where our coding lines up',PAGE_CSS)

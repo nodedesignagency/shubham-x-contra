@@ -22,13 +22,19 @@ def towers(cx=(1050,1368,1686),base=1160,R=120,slip=90):
             if two: part+=on_wall(V,ox,oy+R,ox+R,oy,z+h/2,74,one if odd else two,AUB if odd or kind!='aub' else OFF)
             tower.append(f'<g class="slip" style="--x:{-ox:.0f}px;--y:{-oy*V.t:.0f}px">{part}</g>' if odd else part); z+=h
         g.append(f'<g class="arrive" style="--x:0px;--y:{420+t*160}px">'+''.join(tower)+'</g>')
-    # key: a small orange block beside its label
-    K=View(121,961,.52); q=27; g+=block(K,[(-q,0),(0,q),(q,0),(0,-q)],0,34,KIND['org'][0],KIND['org'][1])
+    # one hand-drawn arrow from the note to the block it explains
+    tip=(846,436); a=math.atan2(-88,62); head=' '.join(f'M{f(tip[0])} {f(tip[1])}L{f(tip[0]-38*math.cos(a+t))} {f(tip[1]-38*math.sin(a+t))}' for t in (-.5,.56))
+    g.append(f'<g fill="none" stroke="{AUB}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M618 634C702 652 786 610 774 550C764 504 700 514 704 562C708 612 790 566 {tip[0]} {tip[1]}"/><path class="head" d="{head}"/></g>')
     return '\n'.join(g)
-TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('p',94,806,620,'We all coded the same item.<br>Each tower is one coder’s answer.')+T('p',172,928,520,'One of us gave a different code')
+TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('hand',250,574,400,'Two of us said 207,<br>one said 3')+T('p',94,888,620,'We all coded the same item.<br>Each tower is one coder’s answer.')
 SLIP='''  .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; }
+  .hand { font:italic 420 46px/1.16 "Source Serif 4",serif; letter-spacing:-.02em; }
+  @media (prefers-reduced-motion:no-preference) {
+    .play .hand { animation:show .5s ease-out 2s both; } .play .draw { stroke-dasharray:1; animation:draw .8s ease-in-out 2.2s both; } .play .head { animation:show .15s linear 2.95s both; }
+    @keyframes draw { from { stroke-dashoffset:1; } } @keyframes show { from { opacity:0; } }
+  }
   @media (prefers-reduced-motion:no-preference) { .play .slip { animation:arrive 1s cubic-bezier(.3,1.35,.5,1) 1.15s both; } }
 '''
 def options():
-    yield 'towers',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third.',TITLE
+    yield 'towers',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third. An arrow points to the first: two of us said 207, one said 3.',TITLE
 if __name__=='__main__': build(options,'options/title-towers.html',CSS+SLIP)

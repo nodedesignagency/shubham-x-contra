@@ -18,7 +18,7 @@
     .play .arrive { animation:arrive 1.5s cubic-bezier(.16,1,.3,1) both; }
     @keyframes arrive { from { transform:translate(var(--x),var(--y)); } }
   }
-  @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+  @media print { *, .play * { animation:none !important; stroke-dasharray:none !important; } @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 </style></head><body>
 <section class="frame" id="title"><div class="slide" style="background:#ff4a1c;color:#340716">
 <svg class="art" viewBox="0 0 1920 1080" role="img" aria-label="Three bundles of solid blocks, one color per coder, point at the same white disc. One block in each bundle stops short.">

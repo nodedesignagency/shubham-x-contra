@@ -45,7 +45,7 @@ CSS='''
     .play .arrive { animation:arrive 1.5s cubic-bezier(.16,1,.3,1) both; }
     @keyframes arrive { from { transform:translate(var(--x),var(--y)); } }
   }
-  @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+  @media print { *, .play * { animation:none !important; stroke-dasharray:none !important; } @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 '''
 def build(slides=slides,path='inter-coder-agreement-deck-v2.html',css=CSS,title_text='Three people, one answer'):
     b64=lambda n:base64.b64encode(open(os.path.join(HERE,n),'rb').read()).decode(); body=''

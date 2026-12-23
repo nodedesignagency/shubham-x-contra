@@ -18,7 +18,7 @@
     .play .arrive { animation:arrive 1.5s cubic-bezier(.16,1,.3,1) both; }
     @keyframes arrive { from { transform:translate(var(--x),var(--y)); } }
   }
-  @media print { @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+  @media print { *, .play * { animation:none !important; stroke-dasharray:none !important; } @page { size:1920px 1080px; margin:0; } .frame { width:1920px; height:1080px; margin:0; break-after:page; } .slide { transform:none; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
   .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; } .sa { font-family:"Instrument Sans",sans-serif; }
   @media (prefers-reduced-motion:no-preference) { .play .drop { animation:drop .9s cubic-bezier(.16,1,.3,1) both; } .play .drop:nth-of-type(2) { animation-delay:.14s; } .play .drop:nth-of-type(3) { animation-delay:.28s; } @keyframes drop { from { transform:translateY(-70px); opacity:0; } } }
 </style></head><body>

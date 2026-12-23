@@ -50,15 +50,15 @@ def title():
         if k: g.append(links(k))
     return '\n'.join(g)
 
-# 2 ---- one tall page with 1,076 words: 48 full lines of 22, and a last line of 20.
+# 2 ---- one tall page with 1,076 words: 38 full lines of 28, and a last line of 12.
 #        It runs off the bottom of the slide, so the lines to talk about sit at the head, in full view.
 def score():
-    W,H,fold=760,1250,120; P=Iso(424,1014,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
-    m=36; row=(H-2*m-8)/49
+    W,H,fold=760,980,112; P=Iso(592,940,1,1); g=sheet(P,0,W,H,fold,14,WHT); rnd=random.Random(3); n=0
+    m=36; row=(H-2*m-8)/39
     hl=[];ink=[]
-    for r in range(49):
-        cnt=22 if r<48 else 20; right=W-fold-10 if m+r*row<fold else W-m  # lines beside the folded corner stop short of it
-        ws=[rnd.uniform(.55,1.5) for _ in range(22)]; full=right-m; k=(full-21*7)/sum(ws)
+    for r in range(39):
+        cnt=28 if r<38 else 12; right=W-fold-10 if m+r*row<fold else W-m  # lines beside the folded corner stop short of it
+        ws=[rnd.uniform(.55,1.5) for _ in range(28)]; full=right-m; k=(full-27*7)/sum(ws)
         x=m; v=H-m-(r+1)*row
         for w in ws[:cnt]:
             w*=k; c=ORG[0] if n<137 else LIL[0] if n<293 else HI

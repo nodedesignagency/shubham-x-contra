@@ -11,18 +11,16 @@ def tower(x,y,R,levels,tilt=.52,slide=0):
         g+=block(V,[(-R-s*.72,s*.72),(-s*.72,R+s*.72),(R-s*.72,s*.72),(-s*.72,-R+s*.72)],z,z+h,top,sides); z+=h
     return ''.join(g)
 
-# 2 ---- 100 cubes, one per 1% of items: 73 matched in blue, 27 did not in orange
+# 2 ---- 100 cubes, 20 across and 5 down, edge to edge. One per 1% of items: 73 blue, 27 orange
 def wall():
-    s=57; w=s*math.sqrt(3); x0,y0=856,144; cells=[(r,c) for r in range(10) for c in range(10)]
-    odd=set(sorted(cells,key=lambda q:(-(q[0]*1.0+q[1]*.8),q))[:27]); assert len(cells)-len(odd)==73
-    rows=[]
-    for r in range(10):
+    a=1920/20/2; s=2*a/math.sqrt(3); b=s/2; y0=1080-10*s; rows=[]
+    for r in range(5):
         g=[]
-        for c in range(10):
-            x=x0+c*w+(w/2 if r%2 else 0); y=y0+r*1.5*s; a,b=w/2,s/2
-            t,l,rr=(KIND['org'][0],*KIND['org'][1]) if (r,c) in odd else (BLU,MID,DEEP)
+        for c in range(20):
+            x,y=a+c*2*a,y0+s+r*2*s
+            t,l,rr=(BLU,DEEP,MID) if r*20+c<73 else (KIND['org'][0],*KIND['org'][1])
             g+=[poly([(x,y-s),(x+a,y-b),(x,y),(x-a,y-b)],t),poly([(x-a,y-b),(x,y),(x,y+s),(x-a,y+b)],l),poly([(x,y),(x+a,y-b),(x+a,y+b),(x,y+s)],rr)]
-        rows.append(f'<g class="arrive" style="--x:0px;--y:{140+r*46}px">'+''.join(g)+'</g>')
+        rows.append(f'<g class="arrive" style="--x:0px;--y:{120+r*70}px">'+''.join(g)+'</g>')
     return '\n'.join(rows)
 
 # 3 ---- every tower is full agreement (1.0) tall; orange is the gap still to close
@@ -63,10 +61,9 @@ FEED=[(('Strength','Very precise on clear codes such as 19 and 101.'),('Calibrat
 
 def deck():
     yield 'title',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third.',TITLE
-    yield 'result',AUB,OFF,wall(),'A wall of 100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
-      '<h2 style="left:88px;top:84px;font-size:78px;line-height:1.04">On nearly 3 in 4 items,<br>we all agreed</h2><div class="big" style="left:80px;top:296px">72.8%</div>'\
-      +T('p',94,572,620,'Each cube is 1% of our 1,076 items. Blue is where all three of us gave exactly the same codes.')\
-      +T('stat',94,820,220,'<b>0.828</b>overall alpha, no screening flag')+T('stat',344,820,210,'<b>0.819</b>with the screening flag')+T('stat',584,820,190,'<b>0.85</b>target in 30&nbsp;days')
+    yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
+      '<div class="big" style="left:72px;top:36px">72.8<span style="margin-left:.035em">%</span></div><h2 class="claim" style="left:1130px;top:100px;width:700px">of items got the same codes from all three of us</h2>'\
+      +T('stat',1130,298,300,'<b>0.828</b>overall alpha')+T('stat',1450,298,380,'<b>0.819</b>with the screening flag')+T('quiet',94,438,600,'Each cube is 1% of our 1,076 items')
     t=''
     for i,(c,a,_,why,fix) in enumerate(CODES):
         t+=T('score',CX(i)+184,round(split_y(a))-36,170,f'{a:.3f}')+T('code',CX(i),784,300,f'Code {c}')+T('note',CX(i),830,290,why)+T('note next',CX(i),926,290,fix)
@@ -83,7 +80,8 @@ def deck():
     yield 'people',AUB,OFF,people(),'Three columns, one per coder, each with a strength, a calibration point and an edge case.',\
       '<h2 style="left:88px;top:86px;font-size:112px">What each of us takes away</h2>'+t.replace('class="who"','class="who" ')
 V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
-  .big { font:380 246px/1 "Source Serif 4",serif; letter-spacing:-.05em; }
+  .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
+  .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
   .score { font:400 64px/1.1 "Source Serif 4",serif; letter-spacing:-.03em; }
   .code { font-size:32px; font-weight:650; } .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }

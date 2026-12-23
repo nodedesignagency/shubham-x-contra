@@ -1,7 +1,7 @@
 """Deck v2, "How our answers stack up". Run: python3 deck_v2.py  ->  ../inter-coder-agreement-deck-v2.html"""
 from v2 import *
 from titles import solid, rounded
-from towers import towers, on_wall, KIND, TITLE, SLIP
+from towers import towers, KIND, TITLE, SLIP
 MID,DEEP='#5b7eea','#3f63d6'
 def tower(x,y,R,levels,tilt=.52,slide=0):
     """Corner-on tower. levels = (color name, height, slid forward?) from the bottom up."""
@@ -25,15 +25,15 @@ def wall():
 
 # 3 ---- a staircase: tower height = alpha, to scale from the bottom edge. Orange needs work, blue works
 CODES=[('207',.403,'Rarely comes up'),('3',.486,'Too broad'),('210',.616,'Mixed up with 209'),('209',.667,'Unclear as a second code'),('19',.977,'Clear to all of us')]
-CX=lambda i:90+i*364; R3,SCALE=142,760
+CX=lambda i:90+i*364; R3,SCALE=142,650
+text_y=lambda a:round(1080-SCALE*a-R3*.52)-212
 def codes():
     k=View(0,0,.52).h; g=[]
     for i,(c,a,_) in enumerate(CODES):
-        V=View(CX(i)+R3,1080,.52); H=SCALE*a/k; kind='org' if a<.8 else 'blu'
-        t=tower(CX(i)+R3,1080,R3,[(kind,H,0)])+on_wall(V,-R3,0,0,R3,H-92,56,'Code',OFF)+on_wall(V,0,R3,R3,0,H-92,92,c,AUB)
-        g.append(f'<g class="arrive" style="--x:0px;--y:{160+i*110}px">{t}</g>')
+        x,level,dot=CX(i),1080-SCALE*a,text_y(a)+206      # the dotted line lands on the exact score height
+        lead=f'<circle cx="{x+6}" cy="{dot}" r="6" fill="{AUB}"/><line x1="{x+6}" y1="{dot+14}" x2="{x+6}" y2="{f(level-6)}" stroke="{AUB}" stroke-width="2.5" stroke-dasharray="2.5 7"/>'
+        g.append(f'<g class="arrive" style="--x:0px;--y:{160+i*110}px">{lead}{tower(x+R3,1080,R3,[("org" if a<.8 else "blu",SCALE*a/k,0)])}</g>')
     return '\n'.join(g)
-text_y=lambda a:round(1080-SCALE*a-R3*.52)-166
 
 # 4 ---- three answers in, one gate, two ways out. Band heights are to scale: 939 and 137 of 1,076 items
 def settle():
@@ -65,7 +65,7 @@ def deck():
     yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
       '<div class="big" style="left:72px;top:36px">72.8<span style="margin-left:.035em">%</span></div><h2 class="claim" style="left:1130px;top:100px;width:700px">of items got the same codes from all three of us</h2>'\
       +T('stat',1130,298,300,'<b>0.828</b>overall alpha')+T('stat',1450,298,380,'<b>0.819</b>with the screening flag')+T('quiet',94,438,600,'Each cube is 1% of our 1,076 items')
-    t=''.join(T('score',CX(i),text_y(a),350,f'<b>{a:.3f}</b>{why}') for i,(_,a,why) in enumerate(CODES))
+    t=''.join(T('score',CX(i),text_y(a),330,f'<strong>Code {c}</strong><b>{a:.3f}</b>{why}') for i,(c,a,why) in enumerate(CODES))
     yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
       '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t
     yield 'settle','#f7b5ff',AUB,settle(),'Flow diagram. Three answers reach a check: do two match? 939 items pass straight through and 137 go to a review panel.',\
@@ -82,7 +82,7 @@ V2=CSS+SLIP+'''  .p,.note,.stat,.out { text-wrap:balance; }
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .score { font-size:28px; line-height:1.3; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
+  .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:650; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
   .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
   .lane { font:400 46px/1.1 "Source Serif 4",serif; } .gate { font:380 58px/1.02 "Source Serif 4",serif; letter-spacing:-.03em; color:#faf5f2; }
   .out { font-size:32px; line-height:1.35; } .out b { display:block; font:380 108px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; } .out.sm { font-size:28px; } .out.sm b { font-size:56px; }

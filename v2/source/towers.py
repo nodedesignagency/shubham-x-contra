@@ -22,8 +22,10 @@ def towers(cx=(1050,1368,1686),base=1160,R=120,slip=90):
             if two: part+=on_wall(V,ox,oy+R,ox+R,oy,z+h/2,74,one if odd else two,AUB if odd or kind!='aub' else OFF)
             tower.append(f'<g class="slip" style="--x:{-ox:.0f}px;--y:{-oy*V.t:.0f}px">{part}</g>' if odd else part); z+=h
         g.append(f'<g class="arrive" style="--x:0px;--y:{420+t*160}px">'+''.join(tower)+'</g>')
+    # key: a small orange block beside its label
+    K=View(121,961,.52); q=27; g+=block(K,[(-q,0),(0,q),(q,0),(0,-q)],0,34,KIND['org'][0],KIND['org'][1])
     return '\n'.join(g)
-TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('p',94,850,620,'Each tower is one coder’s answer to the same item. Where a block slips out, one of us gave a different code.')
+TITLE='<h1 style="left:86px;top:74px;font-size:124px;line-height:1.02;white-space:nowrap">How our answers<br>stack up</h1>'+T('p',94,806,620,'We all coded the same item.<br>Each tower is one coder’s answer.')+T('p',172,928,520,'One of us gave a different code')
 SLIP='''  .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; }
   @media (prefers-reduced-motion:no-preference) { .play .slip { animation:arrive 1s cubic-bezier(.3,1.35,.5,1) 1.15s both; } }
 '''

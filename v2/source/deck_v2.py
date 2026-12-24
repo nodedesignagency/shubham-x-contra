@@ -11,18 +11,18 @@ def tower(x,y,R,levels,tilt=.52,slide=0):
         g+=block(V,[(-R-s*.72,s*.72),(-s*.72,R+s*.72),(R-s*.72,s*.72),(-s*.72,-R+s*.72)],z,z+h,top,sides); z+=h
     return ''.join(g)
 
-# 2 ---- a wall of 100 cubes, 10 by 10, filling the left side top to bottom. One per 1% of items: 73 blue, 27 orange
+# 2 ---- 100 cubes, 20 across and 5 down, edge to edge. One per 1% of items: 73 blue, 27 orange
 def wall():
-    s=54; a=s*math.sqrt(3)/2; b=s/2; g=[]
-    for r in range(10):
-        row=[]
-        for c in range(10):
-            x,y=a+c*2*a,s+r*2*s
-            t,l,rr=(BLU,DEEP,MID) if r*10+c<73 else (KIND['org'][0],*KIND['org'][1])
-            row+=[poly([(x,y-s),(x+a,y-b),(x,y),(x-a,y-b)],t),poly([(x-a,y-b),(x,y),(x,y+s),(x-a,y+b)],l),poly([(x,y),(x+a,y-b),(x+a,y+b),(x,y+s)],rr)]
-        g.append(f'<g class="arrive" style="--x:{-160-r*40}px;--y:0px">'+''.join(row)+'</g>')
-    g+=[f'<line x1="1040" y1="{y}" x2="1832" y2="{y}" stroke="{OFF}" stroke-width="2"/>' for y in (812,902)]
-    return '\n'.join(g)
+    a=1920/20/2; s=2*a/math.sqrt(3); b=s/2; y0=1080-10*s; rows=[]
+    for r in range(5):
+        g=[]
+        for c in range(20):
+            x,y=a+c*2*a,y0+s+r*2*s
+            t,l,rr=(BLU,DEEP,MID) if r*20+c<73 else (KIND['org'][0],*KIND['org'][1])
+            g+=[poly([(x,y-s),(x+a,y-b),(x,y),(x-a,y-b)],t),poly([(x-a,y-b),(x,y),(x,y+s),(x-a,y+b)],l),poly([(x,y),(x+a,y-b),(x+a,y+b),(x,y+s)],rr)]
+        rows.append(f'<g class="arrive" style="--x:0px;--y:{120+r*70}px">'+''.join(g)+'</g>')
+    rows+=[f'<line x1="92" y1="{y}" x2="752" y2="{y}" stroke="{OFF}" stroke-width="2"/>' for y in (364,424)]
+    return '\n'.join(rows)
 
 # 3 ---- one line across the middle. Every tower is 1.0 long: alpha rises above the line, the gap to full agreement hangs below
 CODES=[('19',.977,'Clear to all of us'),('209',.667,'Unclear as a second code'),('210',.616,'Mixed up with 209'),('3',.486,'Too broad'),('207',.403,'Rarely comes up')]
@@ -58,10 +58,9 @@ def people():
 
 def deck():
     yield 'title',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third.',TITLE
-    yield 'result',AUB,OFF,wall(),'A wall of 100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
-      '<h2 class="claim" style="left:1036px;top:76px;width:800px">All three of us gave<br>the same codes on</h2><div class="big" style="left:1026px;top:216px">72.8<span style="margin-left:.035em">%</span></div>'\
-      +'<h2 class="claim" style="left:1036px;top:596px;width:800px">of our 1,076 items</h2>'+T('quiet',1040,682,700,'Each cube is 1%')\
-      +T('fact',1040,812,792,'<span>Overall alpha</span><b>0.828</b>')+T('fact',1040,902,792,'<span>With the screening flag</span><b>0.819</b>')
+    yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
+      '<h2 class="claim" style="left:88px;top:94px;width:700px;font-size:76px;line-height:1.04">All three of us gave<br>the same codes on</h2><div class="big" style="left:868px;top:36px">72.8<span style="margin-left:.035em">%</span></div>'\
+      +T('fact',92,364,660,'<span>Overall alpha</span><b>0.828</b>')+T('fact',92,424,660,'<span>With the screening flag</span><b>0.819</b>')+T('quiet',884,438,700,'of our 1,076 items. Each cube is 1%.')
     t=''.join(T('score',CX(i)+2*R3+22,LINE-118,170,f'<strong>Code {c}</strong><b>{a:.3f}</b>')+T('score',CX(i)+2*R3+22,LINE+18,158,why) for i,(c,a,why) in enumerate(CODES))
     yield 'codes',OFF,AUB,codes(),'Five towers of equal length cross one line. The blue part above the line is agreement and the orange part below is the gap: code 19 at 0.977, code 209 at 0.667, code 210 at 0.616, code 3 at 0.486 and code 207 at 0.403.',\
       f'<h2 style="left:{CX(1)-4}px;top:66px;font-size:116px;line-height:1.02;white-space:nowrap">Four codes we read differently</h2>'+T('p',94,900,560,'Above the line, we agree.<br>Below it, we split.')+t
@@ -75,8 +74,8 @@ def deck():
       '<h2 style="left:86px;top:74px;font-size:116px;line-height:1.02">What each of us takes away</h2>'+t
 V2=CSS+SLIP+'''  .col { font-size:26px; line-height:1.3; color:#7a5560; } .item { font:400 40px/1.14 "Source Serif 4",serif; letter-spacing:-.02em; text-wrap:balance; }
   .p,.note,.stat,.out { text-wrap:balance; }
-  .fact { height:90px; display:flex; justify-content:space-between; align-items:center; font-size:30px; } .fact b { font:400 48px/1 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .big { font:360 358px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
+  .fact { height:60px; display:flex; justify-content:space-between; align-items:center; font-size:26px; } .fact b { font:400 38px/1 "Source Serif 4",serif; letter-spacing:-.03em; }
+  .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
   .score { font-size:26px; line-height:1.28; text-wrap:balance; } .score strong { display:block; font-weight:400; } .score b { display:block; font:380 66px/1.08 "Source Serif 4",serif; letter-spacing:-.04em; }

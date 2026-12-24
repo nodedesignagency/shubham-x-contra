@@ -24,14 +24,16 @@ def wall():
     rows+=[f'<line x1="92" y1="{y}" x2="752" y2="{y}" stroke="{OFF}" stroke-width="2"/>' for y in (364,424)]
     return '\n'.join(rows)
 
-# 3 ---- one line across the middle. Every tower is 1.0 long: alpha rises above the line, the gap to full agreement hangs below
-CODES=[('19',.977,'Clear to all of us'),('209',.667,'Unclear as a second code'),('210',.616,'Mixed up with 209'),('3',.486,'Too broad'),('207',.403,'Rarely comes up')]
-CX=lambda i:88+i*350; LINE,LONG,R3=640,500,80
+# 3 ---- a staircase: tower height = alpha, to scale from the bottom edge. Orange needs work, blue works
+CODES=[('207',.403,'Rarely comes up'),('3',.486,'Too broad'),('210',.616,'Mixed up with 209'),('209',.667,'Unclear as a second code'),('19',.977,'Clear to all of us')]
+CX=lambda i:90+i*364; R3,SCALE=142,650
+text_y=lambda a:round(1080-SCALE*a-R3*.52)-212
 def codes():
-    k=View(0,0,.52).h; g=[poly([(0,LINE),(1920,LINE),(1920,1080),(0,1080)],'#f7b5ff')]
-    for i,(_,a,_) in enumerate(CODES):
-        gap=LONG*(1-a)      # colors change exactly on the line, measured at the side edges
-        g.append(f'<g class="arrive" style="--x:0px;--y:{(-1)**i*(90+i*30)}px">'+tower(CX(i)+R3,LINE+gap,R3,[('org',gap/k,0),('blu',LONG*a/k,0)])+'</g>')
+    k=View(0,0,.52).h; g=[]
+    for i,(c,a,_) in enumerate(CODES):
+        x,level,dot=CX(i),1080-SCALE*a,text_y(a)+206      # the dotted line lands on the exact score height
+        lead=f'<circle cx="{x+6}" cy="{dot}" r="6" fill="{AUB}"/><line x1="{x+6}" y1="{dot+14}" x2="{x+6}" y2="{f(level-6)}" stroke="{AUB}" stroke-width="2.5" stroke-dasharray="2.5 7"/>'
+        g.append(f'<g class="arrive" style="--x:0px;--y:{160+i*110}px">{lead}{tower(x+R3,1080,R3,[("org" if a<.8 else "blu",SCALE*a/k,0)])}</g>')
     return '\n'.join(g)
 
 # 4 ---- one row of three answers per side, like a row across the title towers: two match, or none do
@@ -61,9 +63,9 @@ def deck():
     yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
       '<h2 class="claim" style="left:88px;top:94px;width:700px;font-size:76px;line-height:1.04">All three of us gave<br>the same codes on</h2><div class="big" style="left:868px;top:36px">72.8<span style="margin-left:.035em">%</span></div>'\
       +T('fact',92,364,660,'<span>Overall alpha</span><b>0.828</b>')+T('fact',92,424,660,'<span>With the screening flag</span><b>0.819</b>')+T('quiet',884,438,700,'of our 1,076 items. Each cube is 1%.')
-    t=''.join(T('score',CX(i)+2*R3+22,LINE-118,170,f'<strong>Code {c}</strong><b>{a:.3f}</b>')+T('score',CX(i)+2*R3+22,LINE+18,158,why) for i,(c,a,why) in enumerate(CODES))
-    yield 'codes',OFF,AUB,codes(),'Five towers of equal length cross one line. The blue part above the line is agreement and the orange part below is the gap: code 19 at 0.977, code 209 at 0.667, code 210 at 0.616, code 3 at 0.486 and code 207 at 0.403.',\
-      f'<h2 style="left:{CX(1)-4}px;top:66px;font-size:116px;line-height:1.02;white-space:nowrap">Four codes we read differently</h2>'+T('p',94,900,560,'Above the line, we agree.<br>Below it, we split.')+t
+    t=''.join(T('score',CX(i),text_y(a),330,f'<strong>Code {c}</strong><b>{a:.3f}</b>{why}') for i,(c,a,why) in enumerate(CODES))
+    yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
+      '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t
     side=lambda x,head,n,line:f'<h2 style="left:{x-4}px;top:74px;font-size:124px;line-height:1.02">{head}</h2>'+T('outcome',x,826,780,f'<b>{n} of items</b>{line}')
     yield 'settle',BLU,AUB,settle(),'Two sides. On the left, two of three blocks show code 207, so we keep the shared answer: 87% of items. On the right, all three blocks show different codes, so we review it together: 13% of items.',\
       side(92,'Two agree,<br>it’s in.','87%','We keep the shared answer.')+side(1052,'If not,<br>we talk.','13%','We review them together each week.')
@@ -78,7 +80,7 @@ V2=CSS+SLIP+'''  .col { font-size:26px; line-height:1.3; color:#7a5560; } .item 
   .big { font:360 430px/1 "Source Serif 4",serif; letter-spacing:-.055em; }
   .claim { font-size:62px; line-height:1.08; letter-spacing:-.03em; } .quiet { font-size:26px; line-height:1.3; color:#cdb6bd; }
   .stat { font-size:26px; line-height:1.3; } .stat b { display:block; font:400 70px/1.15 "Source Serif 4",serif; letter-spacing:-.03em; }
-  .score { font-size:26px; line-height:1.28; text-wrap:balance; } .score strong { display:block; font-weight:400; } .score b { display:block; font:380 66px/1.08 "Source Serif 4",serif; letter-spacing:-.04em; }
+  .score { font-size:28px; line-height:1.3; } .score strong { display:block; font-weight:400; font-size:30px; } .score b { display:block; font:380 96px/1.1 "Source Serif 4",serif; letter-spacing:-.04em; }
   .note { font-size:26px; line-height:1.32; } .note b { display:block; font-weight:650; }
   .outcome { font-size:30px; line-height:1.35; } .outcome b { display:block; font:380 96px/1.15 "Source Serif 4",serif; letter-spacing:-.04em; }
   .who { font:360 150px/1 "Source Serif 4",serif; letter-spacing:-.05em; color:#340716; }

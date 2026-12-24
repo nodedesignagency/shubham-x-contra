@@ -21,7 +21,7 @@ def wall():
             t,l,rr=(BLU,DEEP,MID) if r*20+c<73 else (KIND['org'][0],*KIND['org'][1])
             g+=[poly([(x,y-s),(x+a,y-b),(x,y),(x-a,y-b)],t),poly([(x-a,y-b),(x,y),(x,y+s),(x-a,y+b)],l),poly([(x,y),(x+a,y-b),(x+a,y+b),(x,y+s)],rr)]
         rows.append(f'<g class="arrive" style="--x:0px;--y:{120+r*70}px">'+''.join(g)+'</g>')
-    rows+=[f'<line x1="92" y1="{y}" x2="752" y2="{y}" stroke="{OFF}" stroke-width="2"/>' for y in (364,424)]
+    rows+=[f'<line x1="1172" y1="{y}" x2="1832" y2="{y}" stroke="{OFF}" stroke-width="2"/>' for y in (364,424)]
     return '\n'.join(rows)
 
 # 3 ---- a staircase: tower height = alpha, to scale from the bottom edge. Orange needs work, blue works
@@ -61,8 +61,8 @@ def people():
 def deck():
     yield 'title',BLU,AUB,towers(),'Three towers of colored blocks, one per coder. In three rows, two towers show the same code and an orange block with a different code slips out of the third.',TITLE
     yield 'result',AUB,OFF,wall(),'100 cubes, one for each percent of items. 73 are blue and 27 are orange.',\
-      '<h2 class="claim" style="left:88px;top:94px;width:700px;font-size:76px;line-height:1.04">All three of us gave<br>the same codes on</h2><div class="big" style="left:868px;top:36px">72.8<span style="margin-left:.035em">%</span></div>'\
-      +T('fact',92,364,660,'<span>Overall alpha</span><b>0.828</b>')+T('fact',92,424,660,'<span>With the screening flag</span><b>0.819</b>')+T('quiet',884,438,700,'of our 1,076 items. Each cube is 1%.')
+      '<h2 class="claim" style="left:1168px;top:100px;width:700px;font-size:64px;line-height:1.08">of items got the same codes<br>from all three of us</h2><div class="big" style="left:72px;top:36px">72.8<span style="margin-left:.035em">%</span></div>'\
+      +T('fact',1172,364,660,'<span>Overall alpha</span><b>0.828</b>')+T('fact',1172,424,660,'<span>With the screening flag</span><b>0.819</b>')+T('quiet',94,438,700,'Each cube is 1% of our 1,076 items')
     t=''.join(T('score',CX(i),text_y(a),330,f'<strong>Code {c}</strong><b>{a:.3f}</b>{why}') for i,(c,a,why) in enumerate(CODES))
     yield 'codes',OFF,AUB,codes(),'Five towers whose height is the alpha score. Four are orange: code 207 at 0.403, code 3 at 0.486, code 210 at 0.616 and code 209 at 0.667. Code 19 is blue, at 0.977.',\
       '<h2 style="left:88px;top:74px;font-size:116px;line-height:1.02">Four codes we<br>read differently</h2>'+T('p',94,342,600,'Alpha for each code. 1 is full agreement.')+t

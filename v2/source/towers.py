@@ -3,14 +3,14 @@ Each block is one code. Matching blocks sit at the same height; an orange block 
 from v2 import *
 #            face up, (wall facing left, wall facing right)
 KIND={'aub':('#5e1a37',('#340716','#4a1028')),'pnk':('#f9c4ff',('#d67be6','#f49bff')),'off':('#ffffff',('#ddd0d0','#faf5f2')),'blu':('#8aa6f5',('#3f63d6','#5b7eea')),'org':('#ff8a63',('#d23409',ORG))}
-LEVELS=[('aub',80),('blu',176),('off',80),('pnk',176),('off',80),('aub',176),('pnk',320)]   # bottom to top; the top block runs off the slide
+LEVELS=[('aub',200),('blu',150),('off',64),('pnk',150),('off',64),('aub',150),('pnk',70)]   # bottom to top; the bottom block runs off the slide
 #   level: (code two of us gave, code the third gave, which tower slips out, and which way: -1 left, 1 right)
 SPLIT={5:('207','3',2,1),3:('209','210',0,-1),1:('3','207',1,-1)}   # one each, so no coder is singled out
 def on_wall(V,x0,y0,x1,y1,z,size,t,fill):
     """Text lying flat on the wall that runs from (x0,y0) to (x1,y1), centred at height z."""
     p,q=V(x0,y0,z),V(x1,y1,z); k=(q[1]-p[1])/(q[0]-p[0])
     return f'<text class="se" transform="matrix(1 {k:.4f} 0 1 {f((p[0]+q[0])/2)} {f((p[1]+q[1])/2+size*.33)})" text-anchor="middle" font-size="{size}" font-weight="420" letter-spacing="{f(-size*.03)}" fill="{fill}">{t}</text>'
-def towers(cx=(620,960,1300),base=764,R=124,slip=90):
+def towers(cx=(590,960,1330),base=1137,R=108,slip=80):
     g=[]
     for t,x in enumerate(cx):
         V=View(x,base,.52); z=0; tower=[]
@@ -19,14 +19,14 @@ def towers(cx=(620,960,1300),base=764,R=124,slip=90):
             d=slip*.72 if odd else 0; ox,oy=way*d,d
             foot=[(ox-R,oy),(ox,oy+R),(ox+R,oy),(ox,oy-R)]
             top,sides=KIND['org' if odd else kind]; part=''.join(block(V,foot,z,z+h,top,sides))
-            if two: part+=on_wall(V,ox,oy+R,ox+R,oy,z+h/2,74,one if odd else two,AUB if odd or kind!='aub' else OFF)
+            if two: part+=on_wall(V,ox,oy+R,ox+R,oy,z+h/2,66,one if odd else two,AUB if odd or kind!='aub' else OFF)
             tower.append(f'<g class="slip" style="--x:{-ox:.0f}px;--y:{-oy*V.t:.0f}px">{part}</g>' if odd else part); z+=h
-        g.append(f'<g class="arrive" style="--x:0px;--y:{-420-t*160}px">'+''.join(tower)+'</g>')
+        g.append(f'<g class="arrive" style="--x:0px;--y:{420+t*160}px">'+''.join(tower)+'</g>')
     # one hand-drawn arrow from the note to the block it explains
-    tip=(1512,236); a=math.atan2(18,-128); head=' '.join(f'M{f(tip[0])} {f(tip[1])}L{f(tip[0]-38*math.cos(a+t))} {f(tip[1]-38*math.sin(a+t))}' for t in (-.5,.56))
-    g.append(f'<g fill="none" stroke="{AUB}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M1690 398C1730 336 1716 262 1662 266C1612 270 1614 330 1656 324C1712 314 1640 218 {tip[0]} {tip[1]}"/><path class="head" d="{head}"/></g>')
+    tip=(1520,570); a=math.atan2(18,-128); head=' '.join(f'M{f(tip[0])} {f(tip[1])}L{f(tip[0]-38*math.cos(a+t))} {f(tip[1]-38*math.sin(a+t))}' for t in (-.5,.56))
+    g.append(f'<g fill="none" stroke="{AUB}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M1698 732C1738 670 1724 596 1670 600C1620 604 1622 664 1664 658C1720 648 1648 552 {tip[0]} {tip[1]}"/><path class="head" d="{head}"/></g>')
     return '\n'.join(g)
-TITLE='<h1 style="left:80px;top:846px;font-size:181px;line-height:1;white-space:nowrap">How our answers stack up</h1>'+T('hand',1560,418,300,'Two of us said 207,<br>one said 3')+T('p',94,82,300,'We all coded the same item. Each tower is one coder’s answer.')
+TITLE='<h1 style="left:80px;top:50px;font-size:181px;line-height:1;white-space:nowrap">How our answers stack up</h1>'+T('p',94,276,1000,'We all coded the same item. Each tower is one coder’s answer.')+T('hand',1568,752,300,'Two of us said 207,<br>one said 3')
 SLIP='''  .se { font-family:"Source Serif 4",serif; font-optical-sizing:auto; }
   .hand { font-size:30px; line-height:1.35; }
   @media (prefers-reduced-motion:no-preference) {
